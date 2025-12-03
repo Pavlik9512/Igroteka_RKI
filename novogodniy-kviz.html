@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Новогодняя викторина: Традиции мира</title>
+  <style>
+    :root {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #e0f7ff, #b3e0ff, #d0f0ff);
+      background-size: 400% 400%;
+      animation: gradientBG 20s ease infinite;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .snow {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .snowflake {
+      position: absolute;
+      color: white;
+      font-size: 1.2em;
+      opacity: 0.7;
+      text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+      user-select: none;
+      animation: fall linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    @keyframes gradientBG {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .app {
+      width: min(90vw, 800px);
+      max-width: 800px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(0, 40, 100, 0.25);
+      padding: 24px 20px 28px;
+      box-sizing: border-box;
+      border: 1px solid rgba(173, 216, 230, 0.5);
+      position: relative;
+      z-index: 2;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 2.3rem;
+      text-align: center;
+      letter-spacing: 2px;
+      font-weight: 800;
+      color: transparent;
+      background: linear-gradient(120deg, #a0eaff, #ffffff, #cceaff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-stroke: 1px rgba(100, 180, 255, 0.4);
+      text-shadow:
+        0 2px 6px rgba(200, 230, 255, 0.6),
+        0 0 12px rgba(173, 216, 230, 0.8);
+      animation: shimmer 4s ease-in-out infinite;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 1.15rem;
+      margin: 12px 0 16px;
+      color: transparent;
+      background: linear-gradient(90deg, #2a75c4, #00aaff, #3da5ff);
+      background-clip: text;
+      -webkit-background-clip: text;
+      font-weight: 600;
+      text-shadow: 0 0 8px rgba(0, 170, 255, 0.4);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      font-size: 0.98rem;
+    }
+
+    .score, .lives {
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .score {
+      background: linear-gradient(135deg, #cceaff, #a0eaff);
+      color: #0a4a70;
+      box-shadow: 0 2px 6px rgba(173, 216, 230, 0.5);
+    }
+
+    .lives {
+      background: linear-gradient(135deg, #ffdce0, #ffcdd2);
+      color: #8a2b33;
+      box-shadow: 0 2px 6px rgba(255, 205, 210, 0.5);
+    }
+
+    .controls-info {
+      font-size: 0.85rem;
+      color: #2c5282;
+      text-align: right;
+      flex: 1;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: white;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.6);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.4);
+    }
+
+    #game {
+      position: relative;
+      width: 100%;
+      height: min(55vh, 460px);
+      max-height: 460px;
+      margin: 0 auto;
+      border-radius: 20px;
+      overflow: hidden;
+      background: url('https://kartinki.pics/uploads/posts/2022-07/1657667858_1-kartinkin-net-p-novogodnie-kartinki-s-dedom-morozom-i-sneg-1.jpg') center/cover no-repeat;
+      box-shadow: inset 0 0 0 2px rgba(200, 230, 255, 0.5), 0 6px 16px rgba(0, 50, 100, 0.15);
+    }
+
+    #game::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 16%;
+      background: linear-gradient(to top, #b3e0ff, #cceaff);
+      box-shadow: 0 -4px 12px rgba(100, 180, 255, 0.2);
+      z-index: 1;
+    }
+
+    #basket {
+      position: absolute;
+      bottom: 12px;
+      width: 110px;
+      height: 110px;
+      z-index: 2;
+      font-size: 4.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      text-shadow: 0 3px 8px rgba(20, 50, 100, 0.4);
+      transition: transform 0.12s ease;
+    }
+
+    .monkey-bounce {
+      animation: monkey-bounce 0.25s ease-out;
+    }
+
+    @keyframes monkey-bounce {
+      0% { transform: translateY(0); }
+      30% { transform: translateY(-14px) scale(1.1); }
+      60% { transform: translateY(0); }
+      100% { transform: translateY(0); }
+    }
+
+    .gift {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      user-select: none;
+      pointer-events: none;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gift img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .bottom-bar {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .rules-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-align: center;
+      color: transparent;
+      background: linear-gradient(90deg, #1e40af, #0ea5e9, #38bdf8);
+      background-clip: text;
+      -webkit-background-clip: text;
+      text-shadow: 0 0 8px rgba(56, 189, 248, 0.4);
+      margin: 0 auto;
+      max-width: 600px;
+      line-height: 1.4;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 40, 80, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .message-box,
+    .quiz-box {
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 20px;
+      padding: 24px;
+      width: min(90%, 400px);
+      box-shadow: 0 16px 40px rgba(0, 30, 80, 0.4);
+      text-align: center;
+      animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid rgba(173, 216, 230, 0.6);
+    }
+
+    .message-box h2,
+    .quiz-box h2 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      color: #0c4a6e;
+      font-size: 1.4rem;
+    }
+
+    .quiz-question {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 14px 0;
+      color: transparent;
+      background: linear-gradient(90deg, #1e40af, #0ea5e9, #38bdf8);
+      background-clip: text;
+      -webkit-background-clip: text;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+      line-height: 1.4;
+    }
+
+    .quiz-options {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 16px 0;
+      flex-wrap: wrap;
+    }
+
+    .quiz-btn {
+      padding: 10px 16px;
+      border-radius: 18px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+      color: #1d4ed8;
+      box-shadow: 0 3px 8px rgba(30, 64, 175, 0.25);
+      transition: all 0.2s ease;
+      min-width: 110px;
+    }
+
+    .quiz-btn:hover {
+      background: linear-gradient(135deg, #bfdbfe, #93c5fd);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 12px rgba(30, 64, 175, 0.35);
+    }
+
+    .quiz-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 6px rgba(30, 64, 175, 0.25);
+    }
+
+    .quiz-feedback {
+      font-size: 0.95rem;
+      min-height: 1.4em;
+      font-weight: 600;
+    }
+
+    .quiz-feedback.correct {
+      color: #065f46;
+    }
+
+    .quiz-feedback.wrong {
+      color: #991b1b;
+    }
+
+    @keyframes pop {
+      from {
+        transform: scale(0.8) translateY(10px);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+
+    #winOverlay .message-box {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 6px;
+      height: 14px;
+      border-radius: 3px;
+      top: -20px;
+      animation: confetti-fall 1.2s linear infinite;
+      opacity: 0.9;
+    }
+
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(0) rotate(0deg);
+      }
+      100% {
+        transform: translateY(260px) rotate(360deg);
+      }
+    }
+
+    .win-title {
+      font-size: 1.4rem;
+      margin: 8px 0 6px;
+      color: #0c4a6e;
+    }
+
+    .win-emoji {
+      font-size: 2.4rem;
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="snow" id="snowContainer"></div>
+
+  <div class="app">
+    <h1>НОВОГОДНЯЯ ВИКТОРИНА: ТРАДИЦИИ МИРА</h1>
+    <p class="subtitle">Проверь свои знания о праздниках!</p>
+
+    <div class="top-bar">
+      <div class="score">Очки: <span id="scoreValue">0</span></div>
+      <div class="lives">Промахи: <span id="missValue">0</span> / 3</div>
+      <div class="controls-info">
+        Управление: <strong>← / →</strong> или <strong>мышь</strong>
+      </div>
+      <button class="btn" id="newGameBtn">Новая игра</button>
+    </div>
+
+    <div id="game">
+      <div id="basket"> 🛷 </div>
+
+      <div id="quizOverlay" class="overlay hidden">
+        <div class="quiz-box">
+          <h2>Новогодняя викторина!</h2>
+          <p class="quiz-question" id="quizQuestion"></p>
+          <div class="quiz-options" id="quizOptions"></div>
+          <p class="quiz-feedback" id="quizFeedback"></p>
+        </div>
+      </div>
+
+      <div id="gameOverOverlay" class="overlay hidden">
+        <div class="message-box">
+          <h2>Игра окончена</h2>
+          <p>Ты пропустил 3 подарка. Попробуй снова!</p>
+          <button class="btn" id="restartBtn">Играть снова</button>
+        </div>
+      </div>
+
+      <div id="winOverlay" class="overlay hidden">
+  <div class="message-box">
+    <div class="win-emoji">🎅🎉</div>
+    <h2 class="win-title">Поздравляем!</h2>
+    <p style="color: red;">Ты набрал 50 очков! Ты — эксперт по праздникам!</p>
+    <p style="font-size:0.85rem;margin-top:4px;color: red;">Начни новую игру, чтобы поиграть ещё!</p>
+    <button class="btn" id="winRestartBtn">Играть снова</button>
+  </div>
+</div>
+    </div>
+      
+    <div class="bottom-bar">
+      <div class="rules-text">
+        Собирай подарки и выполняй задания.<br>
+        Правильный ответ → <strong>+5 баллов</strong>.<br>
+        Неправильный ответ → <strong>–5 баллов</strong>.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === СНЕГ ===
+    function createSnow() {
+      const container = document.getElementById('snowContainer');
+      const snowflakes = '❄❅❆✻✼❇';
+      const count = 60;
+      for (let i = 0; i < count; i++) {
+        const snow = document.createElement('div');
+        snow.classList.add('snowflake');
+        snow.innerHTML = snowflakes.charAt(Math.floor(Math.random() * snowflakes.length));
+        snow.style.left = Math.random() * 100 + 'vw';
+        snow.style.opacity = Math.random() * 0.7 + 0.3;
+        snow.style.fontSize = (Math.random() * 1 + 0.8) + 'em';
+        snow.style.animationDuration = (Math.random() * 5 + 5) + 's';
+        snow.style.animationDelay = Math.random() * 5 + 's';
+        container.appendChild(snow);
+      }
+    }
+
+    // 🔑 ИСХОДНЫЙ МАССИВ ВОПРОСОВ (все 21)
+    const originalQuizQuestions = [
+      // Часть 1: Множественный выбор
+      { type: "multiple", sentence: "Когда в России празднуют Новый год?", options: ["25 декабря", "31 декабря", "14 января", "7 января"], correctIndex: 1 },
+      { type: "multiple", sentence: "Какое блюдо традиционно готовят на Рождество в России?", options: ["Пицца", "Оливье", "Кутья", "Гамбургер"], correctIndex: 2 },
+      { type: "multiple", sentence: "Кто приносит подарки детям в России на Новый год?", options: ["Санта Клаус", "Дед Мороз и Снегурочка", "Иисус", "Зима"], correctIndex: 1 },
+      { type: "multiple", sentence: "В какой стране рождественские подарки приносит «Вайнахтсманн»?", options: ["Россия", "Франция", "Германия", "США"], correctIndex: 2 },
+      { type: "multiple", sentence: "Когда православные христиане в России отмечают Рождество?", options: ["25 декабря", "31 декабря", "7 января", "1 января"], correctIndex: 2 },
+      { type: "multiple", sentence: "Какие цвета чаще всего используют для украшения на Рождество?", options: ["Зелёный и красный", "Жёлтый и синий", "Розовый и фиолетовый", "Чёрный и белый"], correctIndex: 0 },
+      { type: "multiple", sentence: "Что обычно вешают на новогоднюю ёлку?", options: ["Обувь", "Игрушки и гирлянды", "Книги", "Телефоны"], correctIndex: 1 },
+
+      // Часть 2: Верно / Неверно
+      { type: "truefalse", sentence: "В США Новый год празднуют 1 января.", options: ["Верно", "Неверно"], correctIndex: 0 },
+      { type: "truefalse", sentence: "В России 7 января — официальный выходной день (Рождество).", options: ["Верно", "Неверно"], correctIndex: 0 },
+      { type: "truefalse", sentence: "Дед Мороз живёт в Лапландии (Финляндия).", options: ["Верно", "Неверно"], correctIndex: 1 },
+      { type: "truefalse", sentence: "В Рождество многие православные ходят в церковь на службу.", options: ["Верно", "Неверно"], correctIndex: 0 },
+      { type: "truefalse", sentence: "Новогодняя ёлка — символ только христианства.", options: ["Верно", "Неверно"], correctIndex: 1 },
+      { type: "truefalse", sentence: "В канун Нового года в России люди слушают речь президента.", options: ["Верно", "Неверно"], correctIndex: 0 },
+      { type: "truefalse", sentence: "Снегурочка — внучка Деда Мороза.", options: ["Верно", "Неверно"], correctIndex: 0 },
+
+      // Часть 3: Эмодзи
+      { type: "emoji", sentence: "Что украшают гирляндами и игрушками в новогоднюю ночь в России?", options: ["🏠", "🎄", "🚗", "🧸"], correctIndex: 1 },
+      { type: "emoji", sentence: "Кто приходит к детям с мешком подарков в новогоднюю ночь в России?", options: ["🧚", "🧑‍🚀", "🎅", "👼"], correctIndex: 2 },
+      { type: "emoji", sentence: "Какие животные везут сани Деда Мороза в русских сказках?", options: ["🦌", "🐺", "🐻", "🐎"], correctIndex: 3 },
+      { type: "emoji", sentence: "На чём ездит Дед Мороз, чтобы развозить подарки по России?", options: ["🛷", "🚗", "🛸", "🚂"], correctIndex: 0 },
+      { type: "emoji", sentence: "Что волхвы увидели на небе, когда родился Иисус?", options: ["🌙", "☀️", "⭐", "🌈"], correctIndex: 2 },
+      { type: "emoji", sentence: "Что дети находят под ёлкой утром 1 января?", options: ["📚", "🧦", "🎁", "🥾"], correctIndex: 2 }, 
+      { type: "emoji", sentence: "Кто помогает Деду Морозу?", options: ["👼", "🧝", "👸", "🦌"], correctIndex: 2 }
+ 
+   ];
+
+    // Функция для перемешивания массива (алгоритм Фишера-Йейтса)
+    function shuffleArray(array) {
+      const newArray = [...array];
+      for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+      }
+      return newArray;
+    }
+
+    // === ОСТАЛЬНОЙ КОД БЕЗ ИЗМЕНЕНИЙ, КРОМЕ ИСПОЛЬЗОВАНИЯ shuffledQuestions ===
+    const customGiftImages = [
+      "https://i.postimg.cc/CBFwRJKL/gift-letter-svgrepo-com.png",
+      "https://i.postimg.cc/8Fd1kxTQ/gift-box-svgrepo-com.png",
+      "https://i.postimg.cc/TLRTKQPw/gift-svgrepo-com.png",
+      "https://i.postimg.cc/bDzqZLvw/gift-svgrepo-com-1.png",
+      "https://i.postimg.cc/8J1T7wCk/multi-gift-box-svgrepo-com.png",
+      "https://i.postimg.cc/jqP0Lr4c/ritual-axis-svgrepo-com.png"
+    ];
+
+    const giftEmojis = ["🎁", "🎁", "🎁", "🎁", "🎁", "🎁"];
+
+    // DOM элементы
+    const game = document.getElementById("game");
+    const basket = document.getElementById("basket");
+    const scoreValueEl = document.getElementById("scoreValue");
+    const missValueEl = document.getElementById("missValue");
+    const quizOverlay = document.getElementById("quizOverlay");
+    const quizQuestionEl = document.getElementById("quizQuestion");
+    const quizOptionsEl = document.getElementById("quizOptions");
+    const quizFeedbackEl = document.getElementById("quizFeedback");
+    const gameOverOverlay = document.getElementById("gameOverOverlay");
+    const winOverlay = document.getElementById("winOverlay");
+    const restartBtn = document.getElementById("restartBtn");
+    const winRestartBtn = document.getElementById("winRestartBtn");
+    const newGameBtn = document.getElementById("newGameBtn");
+
+    // Игровые параметры
+    let gameWidth = 0, gameHeight = 0, basketWidth = 0, basketHeight = 0, basketX = 0;
+    const GIFT_SIZE = 80;
+    const BASKET_MOVE_STEP = 50;
+    const MAX_MISSES = 3;
+    const WIN_SCORE = 50;
+
+    let gifts = [];
+    let score = 0;
+    let misses = 0;
+    let isPaused = false;
+    let isGameOver = false;
+    let hasWon = false;
+    let nextQuizScore = 5;
+    let lastTime = 0;
+    let spawnAccumulator = 0;
+    const SPAWN_EVERY_MS = 900;
+
+    let shuffledQuestions = []; // ← будет обновляться при новой игре
+    let currentQuizIndex = 0;
+
+    // === ФУНКЦИИ ИГРЫ ===
+    function updateGameDimensions() {
+      gameWidth = game.clientWidth;
+      gameHeight = game.clientHeight;
+      basketWidth = basket.offsetWidth;
+      basketHeight = basket.offsetHeight;
+      basketX = (gameWidth - basketWidth) / 2;
+      updateBasketPosition();
+    }
+
+    function updateBasketPosition() {
+      if (basketX < 0) basketX = 0;
+      if (basketX > gameWidth - basketWidth) basketX = gameWidth - basketWidth;
+      basket.style.left = basketX + "px";
+    }
+
+    function spawnGift() {
+      if (isPaused || isGameOver || hasWon) return;
+      const giftEl = document.createElement("div");
+      giftEl.className = "gift";
+      giftEl.style.width = GIFT_SIZE + "px";
+      giftEl.style.height = GIFT_SIZE + "px";
+      const x = Math.random() * (gameWidth - GIFT_SIZE);
+      const y = -70;
+      giftEl.style.left = x + "px";
+      giftEl.style.top = y + "px";
+      const idx = Math.floor(Math.random() * giftEmojis.length);
+      const url = (customGiftImages[idx] || "").trim();
+      if (url) {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "подарок";
+        giftEl.appendChild(img);
+      } else {
+        giftEl.textContent = giftEmojis[idx];
+      }
+      game.appendChild(giftEl);
+      const speedPxPerMs = 0.16 + Math.random() * 0.06;
+      gifts.push({ el: giftEl, x, y, speed: speedPxPerMs });
+    }
+
+    function updateScoreDisplay() { scoreValueEl.textContent = score; }
+    function updateMissDisplay() { missValueEl.textContent = misses; }
+
+    function checkScoreForQuizOrWin() {
+      if (score >= WIN_SCORE && !hasWon) {
+        triggerWin();
+        return;
+      }
+      if (score >= nextQuizScore && !isGameOver && !hasWon) {
+        showQuiz();
+        nextQuizScore += 5;
+      }
+    }
+
+    function updateGifts(dt) {
+      const basketTop = gameHeight - basketHeight - 10;
+      const basketBottom = gameHeight - 10;
+      const basketLeft = basketX;
+      const basketRight = basketX + basketWidth;
+
+      for (let i = gifts.length - 1; i >= 0; i--) {
+        const f = gifts[i];
+        f.y += f.speed * dt;
+        f.el.style.top = f.y + "px";
+
+        const giftTop = f.y;
+        const giftBottom = f.y + GIFT_SIZE;
+        const giftLeft = f.x;
+        const giftRight = f.x + GIFT_SIZE;
+
+        const overlapX = giftRight > basketLeft && giftLeft < basketRight;
+        const overlapY = giftBottom >= basketTop && giftTop <= basketBottom;
+
+        if (overlapX && overlapY) {
+          game.removeChild(f.el);
+          gifts.splice(i, 1);
+          score += 1;
+          basket.classList.add("monkey-bounce");
+          setTimeout(() => basket.classList.remove("monkey-bounce"), 250);
+          updateScoreDisplay();
+          checkScoreForQuizOrWin();
+          continue;
+        }
+
+        if (giftTop > gameHeight) {
+          game.removeChild(f.el);
+          gifts.splice(i, 1);
+          misses += 1;
+          updateMissDisplay();
+          if (misses >= MAX_MISSES && !isGameOver && !hasWon) {
+            isGameOver = true;
+            gameOverOverlay.classList.remove("hidden");
+          }
+        }
+      }
+    }
+
+    function gameLoop(timestamp) {
+      if (!lastTime) lastTime = timestamp;
+      const dt = timestamp - lastTime;
+      lastTime = timestamp;
+      if (!isPaused && !isGameOver && !hasWon) {
+        spawnAccumulator += dt;
+        if (spawnAccumulator >= SPAWN_EVERY_MS) {
+          spawnGift();
+          spawnAccumulator = 0;
+        }
+        updateGifts(dt);
+      }
+      requestAnimationFrame(gameLoop);
+    }
+
+    // Управление
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        basketX -= BASKET_MOVE_STEP;
+        updateBasketPosition();
+        e.preventDefault();
+      } else if (e.key === "ArrowRight") {
+        basketX += BASKET_MOVE_STEP;
+        updateBasketPosition();
+        e.preventDefault();
+      }
+    });
+
+    game.addEventListener("mousemove", (e) => {
+      const rect = game.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      basketX = x - basketWidth / 2;
+      updateBasketPosition();
+    });
+
+    // Викторина
+    function showQuiz() {
+      isPaused = true;
+      quizFeedbackEl.textContent = "";
+      quizFeedbackEl.classList.remove("correct", "wrong");
+
+      const currentQuestion = shuffledQuestions[currentQuizIndex];
+      quizQuestionEl.textContent = currentQuestion.sentence;
+
+      quizOptionsEl.innerHTML = "";
+      currentQuestion.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "quiz-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => handleQuizAnswer(index, currentQuestion));
+        quizOptionsEl.appendChild(btn);
+      });
+
+      quizOverlay.classList.remove("hidden");
+    }
+
+    function handleQuizAnswer(selectedIndex, question) {
+      const isCorrect = selectedIndex === question.correctIndex;
+      if (isCorrect) {
+        score += 5;
+        quizFeedbackEl.textContent = "Правильно! 🎄 +5 очков!";
+        quizFeedbackEl.classList.add("correct");
+        quizFeedbackEl.classList.remove("wrong");
+      } else {
+        score = Math.max(0, score - 5);
+        quizFeedbackEl.textContent = "Неверно. –5 очков.";
+        quizFeedbackEl.classList.add("wrong");
+        quizFeedbackEl.classList.remove("correct");
+      }
+      updateScoreDisplay();
+      currentQuizIndex = (currentQuizIndex + 1) % shuffledQuestions.length;
+      setTimeout(() => {
+        quizOverlay.classList.add("hidden");
+        isPaused = false;
+        if (score >= WIN_SCORE && !hasWon) triggerWin();
+      }, 1200);
+    }
+
+    function triggerWin() {
+      hasWon = true;
+      isPaused = true;
+      winOverlay.classList.remove("hidden");
+      createConfettiInWinBox();
+    }
+
+    function createConfettiInWinBox() {
+      const box = winOverlay.querySelector(".message-box");
+      box.querySelectorAll(".confetti").forEach((c) => c.remove());
+      const colors = ["#f97316", "#22c55e", "#3b82f6", "#ec4899", "#eab308"];
+      for (let i = 0; i < 40; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.style.left = Math.random() * 100 + "%";
+        piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = Math.random() * 0.9 + "s";
+        piece.style.animationDuration = 1 + Math.random() * 0.7 + "s";
+        box.appendChild(piece);
+      }
+    }
+
+    function resetGame() {
+      // Удаляем подарки
+      gifts.forEach((f) => f.el.remove());
+      gifts = [];
+
+      // Перемешиваем вопросы КАЖДУЮ НОВУЮ ИГРУ
+      shuffledQuestions = shuffleArray(originalQuizQuestions);
+      currentQuizIndex = 0;
+
+      // Сброс счётчиков
+      score = 0;
+      misses = 0;
+      nextQuizScore = 5;
+      spawnAccumulator = 0;
+      isPaused = false;
+      isGameOver = false;
+      hasWon = false;
+
+      updateScoreDisplay();
+      updateMissDisplay();
+
+      gameOverOverlay.classList.add("hidden");
+      winOverlay.classList.add("hidden");
+    }
+
+    // Кнопки
+    newGameBtn.addEventListener("click", resetGame);
+    restartBtn.addEventListener("click", resetGame);
+    winRestartBtn.addEventListener("click", resetGame);
+
+    // Запуск
+    createSnow();
+    updateGameDimensions();
+    resetGame(); // ← это теперь инициализирует shuffledQuestions
+    requestAnimationFrame(gameLoop);
+
+    window.addEventListener("resize", updateGameDimensions);
+  </script>
+</body>
+</html>
+

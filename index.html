@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>МОЯ ИГРОТЕКА</title>
+    <meta name="description" content="Игры по русскому языку и культуре России">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                },
+            },
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        dialog::backdrop {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(4px);
+        }
+        dialog[open] {
+            animation: zoomIn 0.2s ease-out;
+        }
+        @keyframes zoomIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        html { scroll-behavior: smooth; }
+
+        /* Неоновый градиент: бирюза → роза */
+        .neon-gradient {
+            background: linear-gradient(90deg, #00c9ff, #92fe9d, #ff6a88);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px rgba(0, 201, 255, 0.5),
+                        0 0 16px rgba(146, 254, 157, 0.4),
+                        0 0 24px rgba(255, 106, 136, 0.4);
+        }
+
+        /* Сиреневый градиент для подзаголовка и тегов */
+        .purple-gradient {
+            background: linear-gradient(90deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 600;
+        }
+
+        body {
+            background: linear-gradient(135deg, #00c9ff, #92fe9d, #ff6a88);
+            min-height: 100vh;
+            color: #2d3436;
+            overflow-x: hidden;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-20 bg-white/80 backdrop-blur-md shadow-md">
+        <div class="max-w-7xl mx-auto px-4 md:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2 select-none">
+                <i data-lucide="gamepad-2" class="w-8 h-8 text-teal-500"></i>
+                <h1 class="text-2xl md:text-3xl font-black tracking-tighter neon-gradient">
+                    МОЯ ИГРОТЕКА
+                </h1>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1600px] mx-auto w-full pb-20 pt-8 px-4 md:px-8 relative z-10">
+        <div class="mb-10">
+            <div class="relative rounded-2xl bg-white/90 p-8 md:p-12 shadow-lg">
+                <div class="max-w-3xl">
+                    <h2 class="text-4xl md:text-5xl font-black mb-4 neon-gradient">
+                        Добро пожаловать в мир русского языка
+                    </h2>
+                    <p class="text-lg purple-gradient">
+                        Изучайте язык и культуру России через увлекательные игры.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-sections" class="space-y-8"></div>
+    </main>
+
+    <footer class="py-6 text-center text-slate-600 text-sm bg-white/60 backdrop-blur-sm">
+        <p>&copy; 2025 МОЯ ИГРОТЕКА</p>
+    </footer>
+
+    <!-- Modal -->
+    <dialog id="gameModal" class="bg-transparent p-0 w-full h-full max-w-full max-h-full m-0 overflow-hidden">
+        <div class="w-full h-full flex flex-col bg-white">
+            <div class="flex items-center justify-between p-4 bg-teal-500 text-white">
+                <div class="flex items-center gap-3">
+                    <div class="bg-pink-500 p-2 rounded-lg">
+                        <i data-lucide="maximize-2" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div>
+                        <h2 id="modalTitle" class="font-bold text-lg neon-gradient">Заголовок игры</h2>
+                        <span class="text-xs text-teal-100 hidden sm:inline">Нажмите ESC для выхода</span>
+                    </div>
+                </div>
+                <button onclick="closeModal()" class="p-2 hover:bg-pink-400 rounded-full transition-colors" aria-label="Закрыть">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            <div class="flex-1 bg-slate-100 relative flex items-center justify-center">
+                <iframe id="gameIframe" src="" class="w-full h-full border-0" allowfullscreen></iframe>
+                <div id="noUrlMessage" class="hidden text-center p-6 max-w-md absolute inset-0 flex flex-col items-center justify-center bg-white z-10">
+                    <i data-lucide="alert-circle" class="w-10 h-10 text-yellow-500 mb-3"></i>
+                    <h3 class="font-bold mb-1">Ссылка на игру отсутствует</h3>
+                    <p class="text-slate-600 text-sm">Откройте index.html и заполните поле "url".</p>
+                </div>
+            </div>
+            <div class="bg-slate-50 p-3 text-sm text-slate-600 border-t">
+                <span>Раздел: <span id="modalCategory" class="font-medium text-slate-800">—</span></span>
+                <span class="mx-2">•</span>
+                <span>Теги: <span id="modalTags" class="font-medium text-slate-800">—</span></span>
+            </div>
+        </div>
+    </dialog>
+
+    <script>
+        const ALL_GAMES = [
+            // === ЛЕКСИКА ===
+            {
+                id: 'flashcards',
+                title: 'Новогодние флеш-карточки',
+                thumbnail: './images/1.png',
+                url: 'novogodnie-flashcards.html',
+                tags: ['лексика', 'новый год', 'A2'],
+                category: 'Лексика'
+            },
+            {
+                id: 'adventure',
+                title: 'Новогоднее приключение',
+                thumbnail: './images/2.png',
+                url: 'novogodnee-priklyuchenie.html',
+                tags: ['лексика', 'квест', 'B1'],
+                category: 'Лексика'
+            },
+            {
+                id: 'word-battle',
+                title: 'Словарная битва',
+                thumbnail: './images/3.png',
+                url: 'slovarnaya-bitva.html',
+                tags: ['слова', 'игра', 'A2-B1'],
+                category: 'Лексика'
+            },
+
+            // === ЛИНГВОСТРАНОВЕДЕНИЕ ===
+            {
+                id: 'quiz',
+                title: 'Новогодний квиз',
+                thumbnail: './images/4.png',
+                url: 'novogodniy-kviz.html',
+                tags: ['Россия', 'традиции', 'новый год'],
+                category: 'Лингвострановедение'
+            },
+            {
+                id: 'symbols',
+                title: 'Символы России',
+                thumbnail: './images/5.png',
+                url: 'simvoly-rossii.html',
+                tags: ['культура', 'флаг', 'герб'],
+                category: 'Лингвострановедение'
+            },
+            {
+                id: 'labyrinth',
+                title: 'Фольклорный лабиринт',
+                thumbnail: './images/6.png',
+                url: 'folklornyy-labirint.html',
+                tags: ['фольклор', 'русские сказки', 'игра'],
+                category: 'Лингвострановедение'
+            }
+        ];
+
+        const sectionsContainer = document.getElementById('game-sections');
+        const dialog = document.getElementById('gameModal');
+        const iframe = document.getElementById('gameIframe');
+        const noUrlMsg = document.getElementById('noUrlMessage');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderApp();
+            lucide.createIcons();
+        });
+
+        function renderApp() {
+            const categories = [...new Set(ALL_GAMES.map(g => g.category))];
+            categories.forEach(cat => {
+                const games = ALL_GAMES.filter(g => g.category === cat);
+                if (games.length) {
+                    sectionsContainer.appendChild(createCarousel(cat, games));
+                }
+            });
+        }
+
+        function createCarousel(title, games) {
+            const section = document.createElement('section');
+            section.className = 'py-4';
+
+            const header = document.createElement('div');
+            header.className = 'flex items-center justify-between mb-4';
+            header.innerHTML = `
+                <h2 class="text-2xl font-black text-slate-800 border-l-4 border-purple-500 pl-3">
+                    ${title}
+                </h2>
+                <div class="flex gap-2">
+                    <button class="nav-prev p-2 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800">
+                        <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                    </button>
+                    <button class="nav-next p-2 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            `;
+
+            const scrollContainer = document.createElement('div');
+            scrollContainer.className = 'flex gap-5 overflow-x-auto pb-6 snap-x snap-mandatory scrollbar-hide px-1';
+
+            games.forEach(game => scrollContainer.appendChild(createGameCard(game)));
+            scrollContainer.appendChild(document.createElement('div')).className = 'w-1 flex-none';
+
+            const btnPrev = header.querySelector('.nav-prev');
+            const btnNext = header.querySelector('.nav-next');
+            btnPrev.addEventListener('click', () => scrollContainer.scrollBy({ left: -340, behavior: 'smooth' }));
+            btnNext.addEventListener('click', () => scrollContainer.scrollBy({ left: 340, behavior: 'smooth' }));
+
+            section.appendChild(header);
+            section.appendChild(scrollContainer);
+            return section;
+        }
+
+        function createGameCard(game) {
+            const card = document.createElement('div');
+            card.className = 'group relative flex-none w-72 snap-start cursor-pointer rounded-xl bg-white border shadow-md overflow-hidden transition-transform hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-purple-400';
+            card.tabIndex = 0;
+            card.innerHTML = `
+                <div class="relative aspect-video w-full overflow-hidden">
+                    <img src="${game.thumbnail}" alt="${game.title}" class="h-full w-full object-cover">
+                    <div class="absolute inset-0 bg-purple-500/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <div class="bg-white/80 p-2 rounded-full">
+                            <i data-lucide="play" class="w-6 h-6 text-purple-600"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-black text-xl md:text-2xl neon-gradient truncate">${game.title}</h3>
+                    <div class="mt-3 flex flex-wrap gap-1">
+                        ${game.tags.slice(0, 3).map(tag => `<span class="text-xs px-2 py-1 rounded bg-purple-100 text-purple-800">${tag}</span>`).join('')}
+                    </div>
+                </div>
+            `;
+
+            const openHandler = () => openModal(game);
+            card.addEventListener('click', openHandler);
+            card.addEventListener('keydown', e => { if (e.key === 'Enter') openHandler(); });
+
+            return card;
+        }
+
+        function openModal(game) {
+            document.getElementById('modalTitle').textContent = game.title;
+            document.getElementById('modalCategory').textContent = game.category;
+            document.getElementById('modalTags').textContent = game.tags.join(', ');
+
+            if (game.url && game.url.trim()) {
+                iframe.src = game.url;
+                iframe.classList.remove('hidden');
+                noUrlMsg.classList.add('hidden');
+            } else {
+                iframe.src = '';
+                iframe.classList.add('hidden');
+                noUrlMsg.classList.remove('hidden');
+            }
+
+            dialog.showModal();
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            dialog.close();
+            setTimeout(() => iframe.src = '', 200);
+            document.body.style.overflow = '';
+        }
+
+        dialog.addEventListener('click', e => { if (e.target === dialog) closeModal(); });
+        dialog.addEventListener('close', () => {
+            document.body.style.overflow = '';
+            iframe.src = '';
+        });
+    </script>
+</body>
+</html>
+                    

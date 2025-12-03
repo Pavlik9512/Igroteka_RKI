@@ -1,0 +1,1992 @@
+<!doctype html>
+<html lang="ru">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Новогоднее приключение</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Trebuchet MS', 'Comic Sans MS', cursive, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #0f4c75 100%);
+            min-height: 100%;
+            color: #333;
+            position: relative;
+            overflow-x: hidden;
+            font-size: 18px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            border: 3px solid #d4af37;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .quest-title {
+            font-size: 3.2em;
+            color: #c41e3a;
+            margin: 0;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            font-weight: bold;
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+
+        .quest-description {
+            font-size: 1.4em;
+            color: #555;
+            margin: 15px 0;
+            font-weight: 500;
+        }
+
+        .progress-container {
+            background: #f0f0f0;
+            border-radius: 15px;
+            padding: 5px;
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .gifts-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .gift-box {
+            width: 80px;
+            height: 80px;
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            background: #f9f9f9;
+            transition: all 0.3s ease;
+        }
+
+        .gift-box.filled {
+            border-color: #4caf50;
+            background: linear-gradient(135deg, #ffeb3b, #ffc107);
+            animation: giftPulse 0.6s ease;
+        }
+
+        @keyframes giftPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .page {
+            display: none;
+            min-height: 80vh;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .level {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #2196f3;
+            min-height: 400px;
+        }
+
+        .level.completed {
+            border-left-color: #4caf50;
+            background: #e8f5e8;
+        }
+
+        .level-title {
+            font-size: 1.8em;
+            color: #2196f3;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+        }
+
+        .level.completed .level-title {
+            color: #4caf50;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .nav-button {
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .nav-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.4);
+        }
+
+        .nav-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .nav-button.back {
+            background: linear-gradient(135deg, #607d8b, #455a64);
+        }
+
+        .nav-button.next {
+            background: linear-gradient(135deg, #4caf50, #388e3c);
+        }
+
+        .page-indicator {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.1em;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .level-progress {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .progress-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .progress-dot.completed {
+            background: #4caf50;
+        }
+
+        .progress-dot.current {
+            background: #2196f3;
+            transform: scale(1.3);
+        }
+
+        .matching-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .match-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.3em;
+            font-weight: 500;
+        }
+
+        .match-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .match-card.selected {
+            border-color: #2196f3;
+            background: #e3f2fd;
+        }
+
+        .match-card.matched {
+            border-color: #4caf50;
+            background: #e8f5e8;
+            cursor: default;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .item-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 2em;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .item-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .item-card.selected {
+            border-color: #2196f3;
+            background: #e3f2fd;
+        }
+
+        .item-card.correct {
+            border-color: #4caf50;
+            background: #e8f5e8;
+        }
+
+        .item-card.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .question {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            background: #f5f5f5;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            background: #e3f2fd;
+        }
+
+        .option.selected {
+            border-color: #2196f3;
+            background: #e3f2fd;
+        }
+
+        .dropdown-sentence {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+            font-size: 1.1em;
+            line-height: 1.8;
+            word-wrap: break-word;
+        }
+
+        .dropdown {
+            display: inline-block;
+            margin: 0 5px;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            font-size: 1em;
+            cursor: pointer;
+            min-width: 90px;
+            max-width: 150px;
+            vertical-align: middle;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23666" d="M2 0L0 2h4zm0 5L0 3h4z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 10px;
+            padding-right: 28px;
+            height: 36px;
+            line-height: 1.2;
+        }
+
+        .dropdown:focus {
+            outline: none;
+            border-color: #2196f3;
+            box-shadow: 0 0 5px rgba(33, 150, 243, 0.3);
+        }
+
+        .dropdown option {
+            padding: 5px;
+            font-size: 1em;
+        }
+
+        .true-false-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 4px solid #2196f3;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .statement {
+            font-size: 1.1em;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .tf-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tf-button {
+            padding: 10px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .tf-button:hover {
+            transform: translateY(-1px);
+        }
+
+        .tf-button.selected {
+            border-color: #2196f3;
+            background: #e3f2fd;
+        }
+
+        .check-button {
+            background: linear-gradient(135deg, #228b22, #32cd32);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 20px auto;
+            display: block;
+            box-shadow: 0 4px 15px rgba(34, 139, 34, 0.3);
+        }
+
+        .check-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .check-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result-message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .result-message.success {
+            background: #e8f5e8;
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        .result-message.error {
+            background: #ffebee;
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+
+        .certificate {
+            background: linear-gradient(135deg, #fff9c4, #fff59d);
+            border: 5px solid #ffc107;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            margin: 30px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .certificate-title {
+            font-size: 3em;
+            color: #e65100;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.2);
+            font-weight: bold;
+        }
+
+        .certificate-text {
+            font-size: 1.5em;
+            color: #333;
+            margin: 15px 0;
+            font-weight: 600;
+        }
+
+        .certificate-emojis {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0;
+            font-size: 6em;
+        }
+
+        .certificate-center {
+            font-size: 4em;
+        }
+
+        .certificate-adventure {
+            color: #c41e3a;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .teacher-button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .teacher-button {
+            background: linear-gradient(135deg, #607d8b, #78909c);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(96, 125, 139, 0.3);
+        }
+
+        .teacher-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(96, 125, 139, 0.4);
+        }
+
+        .teacher-notes {
+            background: #f0f4f8;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 30px 0;
+            border-left: 5px solid #607d8b;
+        }
+
+        .teacher-notes h3 {
+            color: #37474f;
+            margin-top: 0;
+        }
+
+        .analysis-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 3px solid #2196f3;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f44336;
+            animation: confetti-fall 3s linear infinite;
+            z-index: 1000;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: white;
+            font-size: 1em;
+            animation: snowfall linear infinite;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        @keyframes snowfall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes certificateAppear {
+            0% {
+                transform: scale(0.5) rotate(-10deg);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.1) rotate(5deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .certificate.animate {
+            animation: certificateAppear 1.5s ease-out;
+        }
+
+        @keyframes firework-spark {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--end-x), var(--end-y)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .name-input-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+            border: 2px solid #e3f2fd;
+        }
+
+        .name-prompt {
+            font-size: 1.3em;
+            color: #2196f3;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .name-input {
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1.1em;
+            text-align: center;
+            margin: 10px;
+            width: 200px;
+            max-width: 80%;
+            transition: border-color 0.3s ease;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #2196f3;
+            box-shadow: 0 0 10px rgba(33, 150, 243, 0.2);
+        }
+
+        .start-button {
+            background: linear-gradient(135deg, #c41e3a, #dc143c);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 4px 15px rgba(196, 30, 58, 0.3);
+        }
+
+        .start-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .game-content {
+            display: none;
+        }
+
+        .game-content.active {
+            display: block;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+
+            .quest-title {
+                font-size: 2em;
+            }
+
+            .gifts-container {
+                gap: 10px;
+            }
+
+            .gift-box {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5em;
+            }
+
+            .matching-grid {
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+                gap: 10px;
+            }
+
+            .items-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .true-false-item {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .tf-buttons {
+                justify-content: center;
+            }
+
+            .dropdown-sentence {
+                padding: 15px;
+                font-size: 1em;
+                line-height: 1.6;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .dropdown {
+                display: block;
+                width: 100%;
+                max-width: none;
+                margin: 8px 0;
+                padding: 15px;
+                font-size: 1.1em;
+                text-align: center;
+                border-radius: 10px;
+                height: 50px;
+                line-height: 1.2;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dropdown-sentence {
+                padding: 12px;
+                font-size: 0.95em;
+                line-height: 1.4;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .dropdown {
+                padding: 18px;
+                font-size: 1.2em;
+                margin: 10px 0;
+                border-width: 3px;
+                height: 55px;
+                line-height: 1.1;
+            }
+
+            .certificate-title {
+                font-size: 2em;
+            }
+
+            .certificate-text {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container"><!-- Главная страница -->
+   <div class="page active" id="homePage">
+    <div class="header">
+     <h1 class="quest-title" id="questTitle">Новогоднее приключение</h1>
+     <p class="quest-description" id="questDescription">Выполни задания и собери подарки на Новый Год!</p>
+     <div class="name-input-container" id="nameInputContainer">
+      <p class="name-prompt">Впиши своё имя:</p><input type="text" id="studentName" class="name-input" placeholder="Твоё имя"> <button class="start-button" onclick="startGame()">Начать игру! 🎄</button>
+     </div>
+     <div class="game-content" id="gameContent">
+      <div class="progress-container">
+       <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="gifts-container" id="giftsContainer">
+       <div class="gift-box" id="gift1"></div>
+       <div class="gift-box" id="gift2"></div>
+       <div class="gift-box" id="gift3"></div>
+       <div class="gift-box" id="gift4"></div>
+       <div class="gift-box" id="gift5"></div>
+      </div>
+      <div class="level-progress" id="levelProgress">
+       <div class="progress-dot current" data-level="1"></div>
+       <div class="progress-dot" data-level="2"></div>
+       <div class="progress-dot" data-level="3"></div>
+       <div class="progress-dot" data-level="4"></div>
+       <div class="progress-dot" data-level="5"></div>
+      </div>
+      <div class="navigation-buttons"><button class="nav-button back" id="prevButton" disabled> ← Назад </button>
+       <div class="page-indicator" id="pageIndicator">
+        Уровень 1 из 5
+       </div><button class="nav-button next" id="nextButton" disabled> Далее → </button>
+      </div>
+      <div style="text-align: center; margin: 20px 0;"><button class="nav-button" onclick="goToLevel(1)" style="background: linear-gradient(135deg, #4caf50, #388e3c);"> 🎯 Начать уровень 1 </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Страницы уровней -->
+   <div class="page" id="level1Page">
+    <div class="header">
+     <h2 class="quest-title" style="font-size: 2em; margin-bottom: 10px;">Новогоднее приключение</h2>
+     <div class="progress-container">
+      <div class="progress-bar" id="progressBarLevel1"></div>
+     </div>
+     <div class="gifts-container">
+      <div class="gift-box" id="giftLevel1_1"></div>
+      <div class="gift-box" id="giftLevel1_2"></div>
+      <div class="gift-box" id="giftLevel1_3"></div>
+      <div class="gift-box" id="giftLevel1_4"></div>
+      <div class="gift-box" id="giftLevel1_5"></div>
+     </div>
+    </div>
+    <div class="level" id="level1">
+     <div class="level-title"><span>🎯</span> <span>Уровень 1: Найди пары</span>
+     </div>
+     <p>Соедини слова с соответствующими эмодзи:</p>
+     <div class="matching-grid" id="matchingGrid"></div><button class="check-button" onclick="checkMatching()">Проверить</button>
+     <div id="matchingResult"></div>
+    </div>
+    <div class="navigation-buttons"><button class="nav-button back" onclick="goToHome()"> 🏠 На главную </button>
+     <div class="page-indicator">
+      Уровень 1 из 5
+     </div><button class="nav-button next" onclick="goToLevel(2)" id="level1NextButton" disabled> Далее → </button>
+    </div>
+   </div>
+   <div class="page" id="level2Page">
+    <div class="header">
+     <h2 class="quest-title" style="font-size: 2em; margin-bottom: 10px;">Новогоднее приключение</h2>
+     <div class="progress-container">
+      <div class="progress-bar" id="progressBarLevel2"></div>
+     </div>
+     <div class="gifts-container">
+      <div class="gift-box" id="giftLevel2_1"></div>
+      <div class="gift-box" id="giftLevel2_2"></div>
+      <div class="gift-box" id="giftLevel2_3"></div>
+      <div class="gift-box" id="giftLevel2_4"></div>
+      <div class="gift-box" id="giftLevel2_5"></div>
+     </div>
+    </div>
+    <div class="level" id="level2">
+     <div class="level-title"><span>🎄</span> <span>Уровень 2: Найди новогодние предметы</span>
+     </div>
+     <p>Выбери все предметы, которые относятся к Новому году:</p>
+     <div class="items-grid" id="itemsGrid"></div><button class="check-button" onclick="checkItems()">Проверить</button>
+     <div id="itemsResult"></div>
+    </div>
+    <div class="navigation-buttons"><button class="nav-button back" onclick="goToLevel(1)"> ← Назад </button>
+     <div class="page-indicator">
+      Уровень 2 из 5
+     </div><button class="nav-button next" onclick="goToLevel(3)" id="level2NextButton" disabled> Далее → </button>
+    </div>
+   </div>
+   <div class="page" id="level3Page">
+    <div class="header">
+     <h2 class="quest-title" style="font-size: 2em; margin-bottom: 10px;">Новогоднее приключение</h2>
+     <div class="progress-container">
+      <div class="progress-bar" id="progressBarLevel3"></div>
+     </div>
+     <div class="gifts-container">
+      <div class="gift-box" id="giftLevel3_1"></div>
+      <div class="gift-box" id="giftLevel3_2"></div>
+      <div class="gift-box" id="giftLevel3_3"></div>
+      <div class="gift-box" id="giftLevel3_4"></div>
+      <div class="gift-box" id="giftLevel3_5"></div>
+     </div>
+    </div>
+    <div class="level" id="level3">
+     <div class="level-title"><span>📝</span> <span>Уровень 3: Выбери правильный ответ</span>
+     </div>
+     <div id="questionsContainer"></div><button class="check-button" onclick="checkQuestions()">Проверить</button>
+     <div id="questionsResult"></div>
+    </div>
+    <div class="navigation-buttons"><button class="nav-button back" onclick="goToLevel(2)"> ← Назад </button>
+     <div class="page-indicator">
+      Уровень 3 из 5
+     </div><button class="nav-button next" onclick="goToLevel(4)" id="level3NextButton" disabled> Далее → </button>
+    </div>
+   </div>
+   <div class="page" id="level4Page">
+    <div class="header">
+     <h2 class="quest-title" style="font-size: 2em; margin-bottom: 10px;">Новогоднее приключение</h2>
+     <div class="progress-container">
+      <div class="progress-bar" id="progressBarLevel4"></div>
+     </div>
+     <div class="gifts-container">
+      <div class="gift-box" id="giftLevel4_1"></div>
+      <div class="gift-box" id="giftLevel4_2"></div>
+      <div class="gift-box" id="giftLevel4_3"></div>
+      <div class="gift-box" id="giftLevel4_4"></div>
+      <div class="gift-box" id="giftLevel4_5"></div>
+     </div>
+    </div>
+    <div class="level" id="level4">
+     <div class="level-title"><span>📋</span> <span>Уровень 4: Заполни пропуски</span>
+     </div>
+     <div id="dropdownContainer"></div><button class="check-button" onclick="checkDropdowns()">Проверить</button>
+     <div id="dropdownResult"></div>
+    </div>
+    <div class="navigation-buttons"><button class="nav-button back" onclick="goToLevel(3)"> ← Назад </button>
+     <div class="page-indicator">
+      Уровень 4 из 5
+     </div><button class="nav-button next" onclick="goToLevel(5)" id="level4NextButton" disabled> Далее → </button>
+    </div>
+   </div>
+   <div class="page" id="level5Page">
+    <div class="header">
+     <h2 class="quest-title" style="font-size: 2em; margin-bottom: 10px;">Новогоднее приключение</h2>
+     <div class="progress-container">
+      <div class="progress-bar" id="progressBarLevel5"></div>
+     </div>
+     <div class="gifts-container">
+      <div class="gift-box" id="giftLevel5_1"></div>
+      <div class="gift-box" id="giftLevel5_2"></div>
+      <div class="gift-box" id="giftLevel5_3"></div>
+      <div class="gift-box" id="giftLevel5_4"></div>
+      <div class="gift-box" id="giftLevel5_5"></div>
+     </div>
+    </div>
+    <div class="level" id="level5">
+     <div class="level-title"><span>✅</span> <span>Уровень 5: Верно или неверно?</span>
+     </div>
+     <div id="trueFalseContainer"></div><button class="check-button" onclick="checkTrueFalse()">Проверить</button>
+     <div id="trueFalseResult"></div>
+    </div>
+    <div class="navigation-buttons"><button class="nav-button back" onclick="goToLevel(4)"> ← Назад </button>
+     <div class="page-indicator">
+      Уровень 5 из 5
+     </div><button class="nav-button next" onclick="goToCertificate()" id="level5NextButton" disabled> Завершить → </button>
+    </div>
+   </div><!-- Страница сертификата -->
+   <div class="page" id="certificatePage">
+    <div class="certificate" id="certificate">
+     <div class="certificate-title">
+      🏆 ПОЗДРАВЛЯЕМ! 🏆
+     </div>
+     <div class="certificate-emojis">
+      <div>
+       🎅
+      </div>
+      <div class="certificate-center">
+       🎁
+      </div>
+      <div>
+       ⛄
+      </div>
+     </div>
+     <div class="certificate-text">
+      <span id="certificateName">Ученик</span> успешно завершил
+     </div>
+     <div class="certificate-text">
+      <strong class="certificate-adventure">Новогоднее приключение</strong>
+     </div>
+     <div class="certificate-text">
+      и собрал все 5 подарков!
+     </div>
+     <div class="certificate-text">
+      🎉 С Новым Годом! 🎉
+     </div>
+    </div>
+    <div class="navigation-buttons"><button class="nav-button back" onclick="goToHome()"> 🏠 На главную </button>
+     <div class="page-indicator">
+      Сертификат
+     </div><button class="nav-button" onclick="goToTeacherNotes()"> 📊 Заметки учителя </button>
+    </div>
+   </div><!-- Страница заметок учителя -->
+   <div class="page" id="teacherNotesPage">
+    <div class="teacher-notes" id="teacherNotes">
+     <h3>📊 Заметки для учителя</h3>
+     <div id="analysisContainer"></div>
+    </div>
+    <div class="navigation-buttons"><button class="nav-button back" onclick="goToCertificate()"> ← К сертификату </button>
+     <div class="page-indicator">
+      Анализ результатов
+     </div><button class="nav-button" onclick="goToHome()"> 🏠 На главную </button>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Конфигурация по умолчанию
+        const defaultConfig = {
+            quest_title: "Новогоднее приключение",
+            quest_description: "Выполни задания и собери подарки на Новый Год!"
+        };
+
+        // Состояние игры
+        let gameState = {
+            currentLevel: 1,
+            completedLevels: 0,
+            studentName: '',
+            answers: {
+                level1: [],
+                level2: [],
+                level3: [],
+                level4: [],
+                level5: []
+            }
+        };
+
+        // Аудио функции (используем Web Audio API для создания звуков)
+        function createAudioContext() {
+            return new (window.AudioContext || window.webkitAudioContext)();
+        }
+
+        function playNewYearMusic() {
+            // Создаём расширенную новогоднюю мелодию
+            const audioContext = createAudioContext();
+            const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00]; // До, Ре, Ми, Фа, Соль, Ля
+            const extendedMelody = [
+                0, 2, 4, 2, 0, 2, 4, 2,  // Первая часть
+                4, 5, 4, 2, 0, 1, 2, 0,  // Вторая часть
+                0, 2, 4, 2, 0, 2, 4, 2,  // Повтор первой части
+                2, 4, 5, 4, 2, 0, 1, 0   // Финал
+            ];
+            
+            extendedMelody.forEach((noteIndex, i) => {
+                setTimeout(() => {
+                    playTone(audioContext, notes[noteIndex], 0.35, 0.12);
+                }, i * 450);
+            });
+        }
+
+        function playSuccessSound() {
+            const audioContext = createAudioContext();
+            // Восходящие ноты для успеха
+            [523.25, 659.25, 783.99].forEach((freq, i) => {
+                setTimeout(() => {
+                    playTone(audioContext, freq, 0.2, 0.1);
+                }, i * 100);
+            });
+        }
+
+        function playErrorSound() {
+            const audioContext = createAudioContext();
+            // Нисходящие ноты для ошибки
+            [392.00, 329.63, 261.63].forEach((freq, i) => {
+                setTimeout(() => {
+                    playTone(audioContext, freq, 0.3, 0.15);
+                }, i * 150);
+            });
+        }
+
+        function playTone(audioContext, frequency, duration, volume = 0.1) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        function playCelebrationMusic() {
+            const audioContext = createAudioContext();
+            // Праздничная мелодия "Jingle Bells"
+            const notes = [
+                { freq: 659.25, duration: 0.4 }, // E
+                { freq: 659.25, duration: 0.4 }, // E
+                { freq: 659.25, duration: 0.8 }, // E
+                { freq: 659.25, duration: 0.4 }, // E
+                { freq: 659.25, duration: 0.4 }, // E
+                { freq: 659.25, duration: 0.8 }, // E
+                { freq: 659.25, duration: 0.4 }, // E
+                { freq: 783.99, duration: 0.4 }, // G
+                { freq: 523.25, duration: 0.4 }, // C
+                { freq: 587.33, duration: 0.4 }, // D
+                { freq: 659.25, duration: 1.2 }  // E
+            ];
+            
+            let currentTime = 0;
+            notes.forEach(note => {
+                setTimeout(() => {
+                    playTone(audioContext, note.freq, note.duration, 0.15);
+                }, currentTime * 1000);
+                currentTime += note.duration;
+            });
+        }
+
+        function playApplause() {
+            const audioContext = createAudioContext();
+            // Имитация аплодисментов с помощью белого шума
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const bufferSize = audioContext.sampleRate * 0.1;
+                    const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                    const output = buffer.getChannelData(0);
+                    
+                    for (let j = 0; j < bufferSize; j++) {
+                        output[j] = Math.random() * 2 - 1;
+                    }
+                    
+                    const whiteNoise = audioContext.createBufferSource();
+                    whiteNoise.buffer = buffer;
+                    
+                    const gainNode = audioContext.createGain();
+                    gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.1);
+                    
+                    whiteNoise.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    whiteNoise.start();
+                    whiteNoise.stop(audioContext.currentTime + 0.1);
+                }, i * 50);
+            }
+        }
+
+        // Функция создания снегопада
+        function createSnowfall() {
+            const snowflakes = ['❄', '❅', '❆', '✻', '✼', '❋'];
+            
+            setInterval(() => {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.textContent = snowflakes[Math.floor(Math.random() * snowflakes.length)];
+                snowflake.style.left = Math.random() * 100 + '%';
+                snowflake.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                snowflake.style.fontSize = (Math.random() * 0.8 + 0.8) + 'em';
+                snowflake.style.opacity = Math.random() * 0.8 + 0.2;
+                
+                document.body.appendChild(snowflake);
+                
+                setTimeout(() => {
+                    if (snowflake.parentNode) {
+                        snowflake.remove();
+                    }
+                }, 5000);
+            }, 300);
+        }
+
+        // Функция начала игры
+        function startGame() {
+            const nameInput = document.getElementById('studentName');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                nameInput.style.borderColor = '#f44336';
+                nameInput.placeholder = 'Пожалуйста, введи своё имя!';
+                return;
+            }
+            
+            gameState.studentName = name;
+            gameState.currentLevel = 1;
+            gameState.completedLevels = 0;
+            
+            // Скрываем поле ввода имени и показываем игру
+            document.getElementById('nameInputContainer').style.display = 'none';
+            document.getElementById('gameContent').classList.add('active');
+            
+            // Обновляем навигационные элементы
+            updateNavigationButtons();
+            updateProgressDots();
+            updatePageIndicator();
+            updateProgress();
+            updateAllGifts();
+            
+            // Воспроизводим новогоднюю мелодию
+            playNewYearMusic();
+            
+            // Запускаем снегопад
+            createSnowfall();
+        }
+
+        // Данные для уровней
+        const matchingData = [
+            { word: "ёлка", emoji: "🎄" },
+            { word: "снеговик", emoji: "⛄" },
+            { word: "звезда", emoji: "⭐" },
+            { word: "шар", emoji: "🔵" },
+            { word: "снежинка", emoji: "❄️" },
+            { word: "шампанское", emoji: "🍾" },
+            { word: "мандарин", emoji: "🍊" },
+            { word: "оливье", emoji: "🥗" }
+        ];
+
+        const itemsData = [
+            { emoji: "🎄", isCorrect: true, name: "ёлка" },
+            { emoji: "⛄", isCorrect: true, name: "снеговик" },
+            { emoji: "🎁", isCorrect: true, name: "подарок" },
+            { emoji: "🎅", isCorrect: true, name: "Дед Мороз" },
+            { emoji: "❄️", isCorrect: true, name: "снежинка" },
+            { emoji: "🍾", isCorrect: true, name: "шампанское" },
+            { emoji: "🎉", isCorrect: true, name: "праздник" },
+            { emoji: "🎊", isCorrect: true, name: "хлопушка" },
+            { emoji: "🥗", isCorrect: true, name: "оливье" },
+            { emoji: "🚗", isCorrect: false, name: "машина" },
+            { emoji: "📱", isCorrect: false, name: "телефон" },
+            { emoji: "🍕", isCorrect: false, name: "пицца" },
+            { emoji: "⚽", isCorrect: false, name: "футбол" },
+            { emoji: "🏖️", isCorrect: false, name: "пляж" }
+        ];
+
+        const questionsData = [
+            {
+                question: "Что мы наряжаем на Новый год?",
+                options: ["ёлку", "стол", "окно", "дом"],
+                correct: "ёлку"
+            },
+            {
+                question: "Выберите правильную форму: Я покупаю ___ на Новый год.",
+                options: ["подарки", "подарков", "подаркам", "подарками"],
+                correct: "подарки"
+            },
+            {
+                question: "Где мы встречаем Новый год?",
+                options: ["в доме", "в дома", "в домом", "в домах"],
+                correct: "в доме"
+            },
+            {
+                question: "Кто приносит подарки детям?",
+                options: ["Дед Мороз", "Снегурочка", "Снеговик", "Олень"],
+                correct: "Дед Мороз"
+            },
+            {
+                question: "Выберите правильную форму: Мы готовим ___ к празднику.",
+                options: ["салат", "салата", "салату", "салатом"],
+                correct: "салат"
+            }
+        ];
+
+        const dropdownData = [
+            {
+                sentence: "На ___ стоит красивая ёлка.",
+                options: ["полу", "пола", "полом"],
+                correct: "полу"
+            },
+            {
+                sentence: "Дети получают ___ от Деда Мороза.",
+                options: ["подарки", "подарков", "подаркам"],
+                correct: "подарки"
+            },
+            {
+                sentence: "Мы украшаем ёлку ___.",
+                options: ["игрушками", "игрушки", "игрушек"],
+                correct: "игрушками"
+            },
+            {
+                sentence: "В ___ году будет много счастья.",
+                options: ["новом", "новый", "новое"],
+                correct: "новом"
+            },
+            {
+                sentence: "Снег лежит ___ земле.",
+                options: ["на", "в", "под"],
+                correct: "на"
+            },
+            {
+                sentence: "Мы идём ___ гости на праздник.",
+                options: ["в", "на", "к"],
+                correct: "в"
+            }
+        ];
+
+        const trueFalseData = [
+            { statement: "Новый год празднуют 31 декабря.", correct: true },
+            { statement: "Дед Мороз живёт в Африке.", correct: false },
+            { statement: "Снеговика делают из песка.", correct: false },
+            { statement: "На ёлку вешают игрушки.", correct: true },
+            { statement: "Шампанское пьют в полночь.", correct: true },
+            { statement: "Снег белого цвета.", correct: true }
+        ];
+
+        // Инициализация игры
+        function initGame() {
+            createMatchingLevel();
+            createItemsLevel();
+            createQuestionsLevel();
+            createDropdownLevel();
+            createTrueFalseLevel();
+            updateProgress();
+        }
+
+        // Создание уровня матчинга
+        function createMatchingLevel() {
+            const grid = document.getElementById('matchingGrid');
+            const allItems = [];
+            
+            matchingData.forEach(item => {
+                allItems.push({ type: 'word', content: item.word, pair: item.emoji });
+                allItems.push({ type: 'emoji', content: item.emoji, pair: item.word });
+            });
+            
+            // Перемешиваем элементы
+            allItems.sort(() => Math.random() - 0.5);
+            
+            allItems.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'match-card';
+                card.textContent = item.content;
+                card.dataset.pair = item.pair;
+                card.dataset.index = index;
+                card.onclick = () => selectMatchCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        let selectedMatchCard = null;
+
+        function selectMatchCard(card) {
+            if (card.classList.contains('matched')) return;
+            
+            if (selectedMatchCard) {
+                if (selectedMatchCard === card) {
+                    selectedMatchCard.classList.remove('selected');
+                    selectedMatchCard = null;
+                    return;
+                }
+                
+                // Проверяем совпадение
+                if (selectedMatchCard.dataset.pair === card.textContent && 
+                    card.dataset.pair === selectedMatchCard.textContent) {
+                    // Совпадение найдено
+                    selectedMatchCard.classList.add('matched');
+                    card.classList.add('matched');
+                    selectedMatchCard.classList.remove('selected');
+                    gameState.answers.level1.push({
+                        item1: selectedMatchCard.textContent,
+                        item2: card.textContent,
+                        correct: true
+                    });
+                } else {
+                    // Неправильная пара
+                    selectedMatchCard.classList.remove('selected');
+                    gameState.answers.level1.push({
+                        item1: selectedMatchCard.textContent,
+                        item2: card.textContent,
+                        correct: false
+                    });
+                }
+                selectedMatchCard = null;
+            } else {
+                // Снимаем выделение с других карточек
+                document.querySelectorAll('.match-card.selected').forEach(c => 
+                    c.classList.remove('selected'));
+                card.classList.add('selected');
+                selectedMatchCard = card;
+            }
+        }
+
+        function checkMatching() {
+            const matchedCards = document.querySelectorAll('.match-card.matched');
+            const resultDiv = document.getElementById('matchingResult');
+            
+            if (matchedCards.length === matchingData.length * 2) {
+                playSuccessSound();
+                resultDiv.innerHTML = '<div class="result-message success">🎉 Отлично! Все пары найдены!</div>';
+                completeLevel(1);
+            } else {
+                playErrorSound();
+                resultDiv.innerHTML = '<div class="result-message error">❌ Найдите все пары для продолжения.</div>';
+            }
+        }
+
+        // Создание уровня выбора предметов
+        function createItemsLevel() {
+            const grid = document.getElementById('itemsGrid');
+            
+            // Перемешиваем предметы
+            const shuffledItems = [...itemsData].sort(() => Math.random() - 0.5);
+            
+            shuffledItems.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'item-card';
+                card.innerHTML = `
+                    <div style="font-size: 2em; margin-bottom: 8px;">${item.emoji}</div>
+                    <div style="font-size: 0.5em; font-weight: bold; line-height: 1.2; word-wrap: break-word;">${item.name}</div>
+                `;
+                card.dataset.correct = item.isCorrect;
+                card.dataset.name = item.name;
+                card.onclick = () => toggleItemCard(card);
+                grid.appendChild(card);
+            });
+        }
+
+        function toggleItemCard(card) {
+            card.classList.toggle('selected');
+        }
+
+        function checkItems() {
+            const selectedCards = document.querySelectorAll('#itemsGrid .item-card.selected');
+            const resultDiv = document.getElementById('itemsResult');
+            let correctCount = 0;
+            let totalCorrect = itemsData.filter(item => item.isCorrect).length;
+            
+            // Сбрасываем предыдущие результаты
+            document.querySelectorAll('#itemsGrid .item-card').forEach(card => {
+                card.classList.remove('correct', 'incorrect');
+            });
+            
+            gameState.answers.level2 = [];
+            
+            selectedCards.forEach(card => {
+                const isCorrect = card.dataset.correct === 'true';
+                gameState.answers.level2.push({
+                    item: card.dataset.name,
+                    selected: true,
+                    correct: isCorrect
+                });
+                
+                if (isCorrect) {
+                    card.classList.add('correct');
+                    correctCount++;
+                } else {
+                    card.classList.add('incorrect');
+                }
+            });
+            
+            // Добавляем неправильно не выбранные элементы
+            document.querySelectorAll('#itemsGrid .item-card:not(.selected)').forEach(card => {
+                const isCorrect = card.dataset.correct === 'true';
+                gameState.answers.level2.push({
+                    item: card.dataset.name,
+                    selected: false,
+                    correct: !isCorrect
+                });
+            });
+            
+            if (correctCount === totalCorrect && selectedCards.length === totalCorrect) {
+                playSuccessSound();
+                resultDiv.innerHTML = '<div class="result-message success">🎉 Превосходно! Все новогодние предметы найдены!</div>';
+                completeLevel(2);
+            } else {
+                playErrorSound();
+                resultDiv.innerHTML = `<div class="result-message error">❌ Найдено ${correctCount} из ${totalCorrect} правильных предметов. Попробуйте ещё раз!</div>`;
+            }
+        }
+
+        // Создание уровня вопросов
+        function createQuestionsLevel() {
+            const container = document.getElementById('questionsContainer');
+            
+            questionsData.forEach((q, qIndex) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.textContent = `${qIndex + 1}. ${q.question}`;
+                questionDiv.appendChild(questionText);
+                
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'options';
+                
+                // Перемешиваем варианты ответов
+                const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+                
+                shuffledOptions.forEach((option, oIndex) => {
+                    const optionDiv = document.createElement('div');
+                    optionDiv.className = 'option';
+                    optionDiv.textContent = option;
+                    optionDiv.dataset.questionIndex = qIndex;
+                    optionDiv.dataset.optionValue = option;
+                    optionDiv.onclick = () => selectOption(optionDiv, qIndex);
+                    optionsDiv.appendChild(optionDiv);
+                });
+                
+                questionDiv.appendChild(optionsDiv);
+                container.appendChild(questionDiv);
+            });
+        }
+
+        function selectOption(optionDiv, questionIndex) {
+            // Снимаем выделение с других опций этого вопроса
+            document.querySelectorAll(`[data-question-index="${questionIndex}"]`).forEach(opt => 
+                opt.classList.remove('selected'));
+            optionDiv.classList.add('selected');
+        }
+
+        function checkQuestions() {
+            const resultDiv = document.getElementById('questionsResult');
+            let correctCount = 0;
+            gameState.answers.level3 = [];
+            
+            questionsData.forEach((q, qIndex) => {
+                const selectedOption = document.querySelector(`[data-question-index="${qIndex}"].selected`);
+                if (selectedOption) {
+                    const selectedValue = selectedOption.dataset.optionValue;
+                    const isCorrect = selectedValue === q.correct;
+                    
+                    gameState.answers.level3.push({
+                        question: q.question,
+                        selectedAnswer: selectedValue,
+                        correctAnswer: q.correct,
+                        correct: isCorrect
+                    });
+                    
+                    if (isCorrect) correctCount++;
+                }
+            });
+            
+            if (correctCount === questionsData.length) {
+                playSuccessSound();
+                resultDiv.innerHTML = '<div class="result-message success">🎉 Отлично! Все ответы правильные!</div>';
+                completeLevel(3);
+            } else {
+                playErrorSound();
+                resultDiv.innerHTML = `<div class="result-message error">❌ Правильных ответов: ${correctCount} из ${questionsData.length}. Попробуйте ещё раз!</div>`;
+            }
+        }
+
+        // Создание уровня с выпадающими списками
+        function createDropdownLevel() {
+            const container = document.getElementById('dropdownContainer');
+            
+            dropdownData.forEach((item, index) => {
+                const sentenceDiv = document.createElement('div');
+                sentenceDiv.className = 'dropdown-sentence';
+                
+                const parts = item.sentence.split('___');
+                sentenceDiv.innerHTML = parts[0];
+                
+                const select = document.createElement('select');
+                select.className = 'dropdown';
+                select.dataset.index = index;
+                
+                const defaultOption = document.createElement('option');
+                defaultOption.value = '';
+                defaultOption.textContent = '---';
+                select.appendChild(defaultOption);
+                
+                // Перемешиваем варианты ответов
+                const shuffledOptions = [...item.options].sort(() => Math.random() - 0.5);
+                
+                shuffledOptions.forEach((option, optIndex) => {
+                    const optionElement = document.createElement('option');
+                    optionElement.value = option;
+                    optionElement.textContent = option;
+                    select.appendChild(optionElement);
+                });
+                
+                sentenceDiv.appendChild(select);
+                sentenceDiv.innerHTML += parts[1] || '';
+                
+                container.appendChild(sentenceDiv);
+            });
+        }
+
+        function checkDropdowns() {
+            const dropdowns = document.querySelectorAll('#dropdownContainer .dropdown');
+            const resultDiv = document.getElementById('dropdownResult');
+            let correctCount = 0;
+            gameState.answers.level4 = [];
+            
+            dropdowns.forEach((dropdown, index) => {
+                const selectedValue = dropdown.value;
+                const isCorrect = selectedValue === dropdownData[index].correct;
+                
+                gameState.answers.level4.push({
+                    sentence: dropdownData[index].sentence,
+                    selectedAnswer: selectedValue || 'не выбрано',
+                    correctAnswer: dropdownData[index].correct,
+                    correct: isCorrect
+                });
+                
+                if (isCorrect) correctCount++;
+            });
+            
+            if (correctCount === dropdownData.length) {
+                playSuccessSound();
+                resultDiv.innerHTML = '<div class="result-message success">🎉 Превосходно! Все пропуски заполнены правильно!</div>';
+                completeLevel(4);
+            } else {
+                playErrorSound();
+                resultDiv.innerHTML = `<div class="result-message error">❌ Правильных ответов: ${correctCount} из ${dropdownData.length}. Попробуйте ещё раз!</div>`;
+            }
+        }
+
+        // Создание уровня верно/неверно
+        function createTrueFalseLevel() {
+            const container = document.getElementById('trueFalseContainer');
+            
+            trueFalseData.forEach((item, index) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'true-false-item';
+                
+                const statement = document.createElement('div');
+                statement.className = 'statement';
+                statement.textContent = `${index + 1}. ${item.statement}`;
+                itemDiv.appendChild(statement);
+                
+                const buttonsDiv = document.createElement('div');
+                buttonsDiv.className = 'tf-buttons';
+                
+                const trueButton = document.createElement('button');
+                trueButton.className = 'tf-button';
+                trueButton.textContent = 'Верно';
+                trueButton.dataset.index = index;
+                trueButton.dataset.value = 'true';
+                trueButton.onclick = () => selectTrueFalse(trueButton, index);
+                
+                const falseButton = document.createElement('button');
+                falseButton.className = 'tf-button';
+                falseButton.textContent = 'Неверно';
+                falseButton.dataset.index = index;
+                falseButton.dataset.value = 'false';
+                falseButton.onclick = () => selectTrueFalse(falseButton, index);
+                
+                buttonsDiv.appendChild(trueButton);
+                buttonsDiv.appendChild(falseButton);
+                itemDiv.appendChild(buttonsDiv);
+                
+                container.appendChild(itemDiv);
+            });
+        }
+
+        function selectTrueFalse(button, index) {
+            // Снимаем выделение с других кнопок этого вопроса
+            document.querySelectorAll(`[data-index="${index}"]`).forEach(btn => 
+                btn.classList.remove('selected'));
+            button.classList.add('selected');
+        }
+
+        function checkTrueFalse() {
+            const resultDiv = document.getElementById('trueFalseResult');
+            let correctCount = 0;
+            gameState.answers.level5 = [];
+            
+            trueFalseData.forEach((item, index) => {
+                const selectedButton = document.querySelector(`[data-index="${index}"].selected`);
+                if (selectedButton) {
+                    const selectedValue = selectedButton.dataset.value === 'true';
+                    const isCorrect = selectedValue === item.correct;
+                    
+                    gameState.answers.level5.push({
+                        statement: item.statement,
+                        selectedAnswer: selectedValue ? 'Верно' : 'Неверно',
+                        correctAnswer: item.correct ? 'Верно' : 'Неверно',
+                        correct: isCorrect
+                    });
+                    
+                    if (isCorrect) correctCount++;
+                }
+            });
+            
+            if (correctCount >= 4) { // Нужно 4 правильных ответа из 6
+                playSuccessSound();
+                resultDiv.innerHTML = '<div class="result-message success">🎉 Отлично! Достаточно правильных ответов!</div>';
+                completeLevel(5);
+            } else {
+                playErrorSound();
+                resultDiv.innerHTML = `<div class="result-message error">❌ Правильных ответов: ${correctCount} из ${trueFalseData.length}. Нужно минимум 4 правильных ответа!</div>`;
+            }
+        }
+
+        // Навигационные функции
+        function showPage(pageId) {
+            // Скрываем все страницы
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Показываем нужную страницу
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function goToHome() {
+            gameState.currentLevel = 1;
+            showPage('homePage');
+            updateNavigationButtons();
+            updateProgressDots();
+            updatePageIndicator();
+        }
+
+        function goToLevel(levelNumber) {
+            if (levelNumber < 1 || levelNumber > 5) return;
+            
+            gameState.currentLevel = levelNumber;
+            showPage(`level${levelNumber}Page`);
+            updateNavigationButtons();
+            updateProgressDots();
+            updatePageIndicator();
+        }
+
+        function goToCertificate() {
+            showPage('certificatePage');
+            // Обновляем имя в сертификате
+            document.getElementById('certificateName').textContent = gameState.studentName;
+            
+            // Запускаем праздничные эффекты
+            const certificate = document.getElementById('certificate');
+            certificate.classList.add('animate');
+            playCelebrationMusic();
+            setTimeout(() => playApplause(), 1000);
+            createConfetti();
+            createFireworks();
+        }
+
+        function goToTeacherNotes() {
+            showPage('teacherNotesPage');
+            generateTeacherNotes();
+        }
+
+        function updateNavigationButtons() {
+            const prevButton = document.getElementById('prevButton');
+            const nextButton = document.getElementById('nextButton');
+            
+            if (prevButton && nextButton) {
+                prevButton.disabled = gameState.currentLevel <= 1;
+                nextButton.disabled = gameState.currentLevel > gameState.completedLevels;
+                
+                // Обновляем обработчики событий
+                prevButton.onclick = () => goToLevel(gameState.currentLevel - 1);
+                nextButton.onclick = () => goToLevel(gameState.currentLevel + 1);
+            }
+        }
+
+        function updatePageIndicator() {
+            const pageIndicator = document.getElementById('pageIndicator');
+            if (pageIndicator) {
+                pageIndicator.textContent = `Уровень ${gameState.currentLevel} из 5`;
+            }
+        }
+
+        function updateProgressDots() {
+            document.querySelectorAll('.progress-dot').forEach((dot, index) => {
+                const level = index + 1;
+                dot.classList.remove('current', 'completed');
+                
+                if (level < gameState.currentLevel || level <= gameState.completedLevels) {
+                    dot.classList.add('completed');
+                } else if (level === gameState.currentLevel) {
+                    dot.classList.add('current');
+                }
+            });
+        }
+
+        // Завершение уровня
+        function completeLevel(levelNumber) {
+            if (levelNumber > gameState.completedLevels) {
+                gameState.completedLevels = levelNumber;
+            }
+            
+            // Отмечаем уровень как завершённый
+            const level = document.getElementById(`level${levelNumber}`);
+            if (level) {
+                level.classList.add('completed');
+            }
+            
+            // Добавляем подарок на главной странице
+            const gift = document.getElementById(`gift${levelNumber}`);
+            if (gift) {
+                gift.textContent = '🎁';
+                gift.classList.add('filled');
+            }
+            
+            // Обновляем прогресс и подарки на всех уровнях
+            updateProgress();
+            updateAllGifts();
+            updateProgressDots();
+            
+            // Активируем кнопку "Далее" для текущего уровня
+            const nextButton = document.getElementById(`level${levelNumber}NextButton`);
+            if (nextButton) {
+                nextButton.disabled = false;
+            }
+            
+            // Обновляем навигационные кнопки на главной странице
+            updateNavigationButtons();
+            
+            // Если все уровни пройдены, показываем кнопку к сертификату
+            if (gameState.completedLevels >= 5) {
+                const finalNextButton = document.getElementById('level5NextButton');
+                if (finalNextButton) {
+                    finalNextButton.disabled = false;
+                }
+            }
+        }
+
+        // Обновление прогресс-бара
+        function updateProgress() {
+            const progressBar = document.getElementById('progressBar');
+            const progress = (gameState.completedLevels / 5) * 100;
+            if (progressBar) {
+                progressBar.style.width = `${progress}%`;
+            }
+            
+            // Обновляем прогресс-бары на всех уровнях
+            for (let i = 1; i <= 5; i++) {
+                const levelProgressBar = document.getElementById(`progressBarLevel${i}`);
+                if (levelProgressBar) {
+                    levelProgressBar.style.width = `${progress}%`;
+                }
+            }
+        }
+
+        // Обновление подарков на всех уровнях
+        function updateAllGifts() {
+            for (let level = 1; level <= 5; level++) {
+                for (let gift = 1; gift <= 5; gift++) {
+                    const giftElement = document.getElementById(`giftLevel${level}_${gift}`);
+                    if (giftElement) {
+                        if (gift <= gameState.completedLevels) {
+                            giftElement.textContent = '🎁';
+                            giftElement.classList.add('filled');
+                        } else {
+                            giftElement.textContent = '';
+                            giftElement.classList.remove('filled');
+                        }
+                    }
+                }
+            }
+        }
+
+
+
+        // Создание конфетти
+        function createConfetti() {
+            const colors = ['#c41e3a', '#228b22', '#d4af37', '#ffffff', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3'];
+            
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    confetti.style.width = (Math.random() * 8 + 5) + 'px';
+                    confetti.style.height = (Math.random() * 8 + 5) + 'px';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        if (confetti.parentNode) {
+                            confetti.remove();
+                        }
+                    }, 4000);
+                }, i * 50);
+            }
+        }
+
+        // Создание фейерверков
+        function createFireworks() {
+            const fireworkColors = ['#c41e3a', '#228b22', '#d4af37', '#ff6b6b', '#4ecdc4'];
+            
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const centerX = Math.random() * 80 + 10; // 10% to 90%
+                    const centerY = Math.random() * 50 + 20; // 20% to 70%
+                    
+                    for (let j = 0; j < 12; j++) {
+                        const spark = document.createElement('div');
+                        spark.style.position = 'fixed';
+                        spark.style.left = centerX + '%';
+                        spark.style.top = centerY + '%';
+                        spark.style.width = '4px';
+                        spark.style.height = '4px';
+                        spark.style.backgroundColor = fireworkColors[Math.floor(Math.random() * fireworkColors.length)];
+                        spark.style.borderRadius = '50%';
+                        spark.style.pointerEvents = 'none';
+                        spark.style.zIndex = '1001';
+                        
+                        const angle = (j * 30) * Math.PI / 180;
+                        const distance = Math.random() * 100 + 50;
+                        const endX = Math.cos(angle) * distance;
+                        const endY = Math.sin(angle) * distance;
+                        
+                        spark.style.animation = `firework-spark 1.5s ease-out forwards`;
+                        spark.style.setProperty('--end-x', endX + 'px');
+                        spark.style.setProperty('--end-y', endY + 'px');
+                        
+                        document.body.appendChild(spark);
+                        
+                        setTimeout(() => {
+                            if (spark.parentNode) {
+                                spark.remove();
+                            }
+                        }, 1500);
+                    }
+                }, i * 800);
+            }
+        }
+
+        // Генерация заметок для учителя
+        function generateTeacherNotes() {
+            const container = document.getElementById('analysisContainer');
+            
+            // Анализ по уровням
+            const levels = [
+                { name: 'Матчинг (словарь)', answers: gameState.answers.level1 },
+                { name: 'Выбор предметов (лексика)', answers: gameState.answers.level2 },
+                { name: 'Множественный выбор (грамматика)', answers: gameState.answers.level3 },
+                { name: 'Падежи (грамматика)', answers: gameState.answers.level4 },
+                { name: 'Верно/неверно (понимание)', answers: gameState.answers.level5 }
+            ];
+            
+            levels.forEach((level, index) => {
+                const analysisDiv = document.createElement('div');
+                analysisDiv.className = 'analysis-item';
+                
+                let correctCount = 0;
+                let totalCount = level.answers.length;
+                
+                level.answers.forEach(answer => {
+                    if (answer.correct) correctCount++;
+                });
+                
+                const percentage = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+                
+                analysisDiv.innerHTML = `
+                    <h4>Уровень ${index + 1}: ${level.name}</h4>
+                    <p><strong>Результат:</strong> ${correctCount}/${totalCount} (${percentage}%)</p>
+                    <p><strong>Статус:</strong> ${percentage >= 70 ? '✅ Отлично' : percentage >= 50 ? '⚠️ Удовлетворительно' : '❌ Требует внимания'}</p>
+                `;
+                
+                container.appendChild(analysisDiv);
+            });
+            
+            // Общая статистика
+            const totalDiv = document.createElement('div');
+            totalDiv.className = 'analysis-item';
+            totalDiv.style.borderLeftColor = '#4caf50';
+            
+            let totalCorrect = 0;
+            let totalQuestions = 0;
+            
+            Object.values(gameState.answers).forEach(levelAnswers => {
+                levelAnswers.forEach(answer => {
+                    if (answer.correct) totalCorrect++;
+                    totalQuestions++;
+                });
+            });
+            
+            const totalPercentage = Math.round((totalCorrect / totalQuestions) * 100);
+            
+            totalDiv.innerHTML = `
+                <h4>📊 Общий результат</h4>
+                <p><strong>Всего правильных ответов:</strong> ${totalCorrect}/${totalQuestions} (${totalPercentage}%)</p>
+                <p><strong>Уровень владения:</strong> ${totalPercentage >= 85 ? 'A1+ (отлично)' : totalPercentage >= 70 ? 'A1 (хорошо)' : 'Pre-A1 (требуется дополнительная работа)'}</p>
+                <p><strong>Рекомендации:</strong> ${totalPercentage >= 85 ? 'Ученик готов к изучению более сложных тем.' : totalPercentage >= 70 ? 'Рекомендуется повторить слабые темы.' : 'Необходима дополнительная работа над базовой лексикой и грамматикой.'}</p>
+            `;
+            
+            container.appendChild(totalDiv);
+        }
+
+        // Инициализация Element SDK
+        async function initElementSdk() {
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig: defaultConfig,
+                    onConfigChange: async (config) => {
+                        document.getElementById('questTitle').textContent = config.quest_title || defaultConfig.quest_title;
+                        document.getElementById('questDescription').textContent = config.quest_description || defaultConfig.quest_description;
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["quest_title", config.quest_title || defaultConfig.quest_title],
+                        ["quest_description", config.quest_description || defaultConfig.quest_description]
+                    ])
+                });
+            }
+        }
+
+        // Запуск игры
+        document.addEventListener('DOMContentLoaded', () => {
+            initGame();
+            initElementSdk();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a82279b20f723a0',t:'MTc2NDc1NTM3My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

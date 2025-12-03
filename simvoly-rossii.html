@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="ru">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Символы России</title>
+  <style>
+        @import url('https://fonts.googleapis.com/css2?family=Russo+One&family=Roboto:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #ffffff 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: auto;
+        }
+        
+        /* Российский флаг на фоне */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(to bottom, 
+                    rgba(255, 255, 255, 0.3) 0%, 
+                    rgba(255, 255, 255, 0.3) 33.33%, 
+                    rgba(0, 57, 166, 0.3) 33.33%, 
+                    rgba(0, 57, 166, 0.3) 66.66%, 
+                    rgba(220, 20, 60, 0.3) 66.66%, 
+                    rgba(220, 20, 60, 0.3) 100%
+                ),
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(0, 57, 166, 0.1) 0%, transparent 50%),
+                repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255, 255, 255, 0.05) 20px, rgba(255, 255, 255, 0.05) 40px);
+            z-index: -1;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            min-height: 100vh;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #dc143c, #ffffff, #0039a6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #dc143c;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 45px);
+            grid-template-rows: repeat(10, 45px);
+            gap: 2px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+        
+        .cell {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid #0039a6;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+        
+        .cell:hover {
+            background: rgba(220, 20, 60, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .cell.selected {
+            background: #dc143c;
+            color: white;
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(220, 20, 60, 0.5);
+        }
+        
+        .cell.found {
+            background: #228B22;
+            color: white;
+            animation: found 0.5s ease;
+        }
+        
+        @keyframes found {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            height: fit-content;
+        }
+        
+        .words-list {
+            margin-bottom: 30px;
+        }
+        
+        .words-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 1.3rem;
+            color: #0039a6;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .word-item {
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px solid #0039a6;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .word-item:hover {
+            background: linear-gradient(135deg, #dc143c, #ff6b6b);
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .word-item.found {
+            background: #228B22;
+            color: white;
+            text-decoration: line-through;
+            opacity: 0.7;
+        }
+        
+        .dice-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .dice {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border: 3px solid #0039a6;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 0 auto 15px;
+            animation: rotate 2s infinite linear;
+        }
+        
+        .dice:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(0,57,166,0.3);
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #0039a6, #1e5bb8);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #dc143c, #ff4757);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        
+        .progress {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #228B22, #32CD32);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        /* Поздравительное окно */
+        .victory-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .victory-content {
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            border: 5px solid #FFD700;
+            max-width: 500px;
+            animation: bounceIn 0.8s ease;
+        }
+        
+        .victory-trophy {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: trophy-bounce 2s infinite;
+        }
+        
+        .victory-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 2rem;
+            color: #dc143c;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .victory-message {
+            font-size: 1.2rem;
+            color: #0039a6;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        
+        .victory-close {
+            background: linear-gradient(135deg, #dc143c, #ff4757);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .victory-close:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 20, 60, 0.4);
+        }
+        
+        /* Фейерверк */
+        .firework {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        .firework-red { background: #dc143c; }
+        .firework-blue { background: #0039a6; }
+        .firework-white { background: #ffffff; }
+        .firework-gold { background: #FFD700; }
+        
+        /* Конфетти */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 998;
+        }
+        
+        .confetti-square {
+            background: var(--color);
+        }
+        
+        .confetti-circle {
+            background: var(--color);
+            border-radius: 50%;
+        }
+        
+        .confetti-triangle {
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 10px solid var(--color);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        @keyframes trophy-bounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(5deg); }
+            50% { transform: translateY(-5px) rotate(-3deg); }
+            75% { transform: translateY(-15px) rotate(3deg); }
+        }
+        
+        @keyframes firework-explosion {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--dx), var(--dy)) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes confetti-sway {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(var(--sway));
+            }
+        }
+        
+        @keyframes confetti-rotate {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .game-grid {
+                grid-template-columns: repeat(12, 35px);
+                grid-template-rows: repeat(10, 35px);
+            }
+            
+            .cell {
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            }
+            
+            .title {
+                font-size: 2rem;
+            }
+            
+            .victory-content {
+                margin: 20px;
+                padding: 30px;
+            }
+            
+            .victory-trophy {
+                font-size: 4rem;
+            }
+            
+            .victory-title {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container">
+   <div class="game-area">
+    <div class="header">
+     <h1 class="title">🇷🇺 СИМВОЛЫ РОССИИ 🇷🇺</h1>
+     <div class="timer" id="timer">
+      ⏰ 05:00
+     </div>
+    </div>
+    <div class="game-grid" id="gameGrid"></div>
+    <div class="controls"><button class="btn btn-primary" onclick="newGame()">🎮 Новая игра</button> <button class="btn btn-secondary" onclick="showHint()">📋 Правила</button>
+    </div>
+   </div>
+   <div class="sidebar">
+    <div class="words-list">
+     <h3 class="words-title">🔍 Найти слова:</h3>
+     <div id="wordsList"></div>
+    </div>
+    <div class="dice-container">
+     <div class="dice" id="dice" onclick="rollDice()">
+      🎲
+     </div><button class="btn btn-primary" onclick="rollDice()">Бросить кубик</button>
+    </div>
+    <div class="progress">
+     <div>
+      Прогресс: <span id="progressText">0/10</span>
+     </div>
+     <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+     </div>
+    </div>
+   </div>
+  </div><!-- Поздравительное окно -->
+  <div class="victory-modal" id="victoryModal">
+   <div class="victory-content">
+    <div class="victory-trophy">
+     🏆
+    </div>
+    <h2 class="victory-title">Поздравляем!</h2>
+    <p class="victory-message">Ты хорошо знаешь русскую традиционную культуру!</p><button class="victory-close" onclick="closeVictoryModal()">Играть снова</button>
+   </div>
+  </div>
+  <script>
+        const words = [
+            'МАТРЁШКА', 'БАЛАЛАЙКА', 'ЛАПТИ', 'БЕРЁЗА', 'МЕДВЕДЬ',
+            'ВАЛЕНКИ', 'САМОВАР', 'БАНЯ', 'БЛИНЫ', 'КОКОШНИК'
+        ];
+        
+        // SVG иконки для русских символов
+        const wordEmojis = {
+            'МАТРЁШКА': `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="12" cy="16" rx="6" ry="5" fill="#dc143c"/>
+                <ellipse cx="12" cy="8" rx="4" ry="5" fill="#ffc0cb"/>
+                <circle cx="12" cy="7" r="3" fill="#ffe4e1"/>
+                <circle cx="11" cy="6.5" r="0.5" fill="#000"/>
+                <circle cx="13" cy="6.5" r="0.5" fill="#000"/>
+                <path d="M 11 8 Q 12 8.5 13 8" stroke="#dc143c" stroke-width="0.5" fill="none"/>
+                <circle cx="10" cy="7" r="0.3" fill="#ff69b4"/>
+                <circle cx="14" cy="7" r="0.3" fill="#ff69b4"/>
+            </svg>`,
+            
+            'БАЛАЛАЙКА': `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 12 20 L 6 8 L 18 8 Z" fill="#d2691e" stroke="#8b4513" stroke-width="0.5"/>
+                <rect x="11.5" y="2" width="1" height="7" fill="#8b4513"/>
+                <circle cx="12" cy="14" r="0.3" fill="#000"/>
+                <line x1="8" y1="10" x2="16" y2="10" stroke="#000" stroke-width="0.3"/>
+                <line x1="9" y1="13" x2="15" y2="13" stroke="#000" stroke-width="0.3"/>
+                <line x1="10" y1="16" x2="14" y2="16" stroke="#000" stroke-width="0.3"/>
+            </svg>`,
+            
+            'ЛАПТИ': `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="10" cy="14" rx="4" ry="3" fill="#daa520" stroke="#b8860b" stroke-width="0.5"/>
+                <path d="M 6 14 Q 6 11 8 10" stroke="#b8860b" stroke-width="0.8" fill="none"/>
+                <line x1="7" y1="13" x2="13" y2="13" stroke="#b8860b" stroke-width="0.3"/>
+                <line x1="7" y1="14.5" x2="13" y2="14.5" stroke="#b8860b" stroke-width="0.3"/>
+                <line x1="7" y1="16" x2="12" y2="16" stroke="#b8860b" stroke-width="0.3"/>
+            </svg>`,
+            
+            'БЕРЁЗА': '<span style="font-size: 28px;">🌳</span>',
+            'МЕДВЕДЬ': '<span style="font-size: 28px;">🐻</span>',
+            
+            'ВАЛЕНКИ': `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 8 20 L 8 12 Q 8 10 10 10 L 10 20 Z" fill="#696969" stroke="#2f4f4f" stroke-width="0.5"/>
+                <path d="M 14 20 L 14 12 Q 14 10 12 10 L 12 20 Z" fill="#696969" stroke="#2f4f4f" stroke-width="0.5"/>
+                <rect x="7" y="19" width="4" height="2" rx="0.5" fill="#696969" stroke="#2f4f4f" stroke-width="0.5"/>
+                <rect x="11" y="19" width="4" height="2" rx="0.5" fill="#696969" stroke="#2f4f4f" stroke-width="0.5"/>
+            </svg>`,
+            
+            'САМОВАР': `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <ellipse cx="12" cy="9" rx="2" ry="1.5" fill="#ffd700"/>
+                <path d="M 10 9 L 9 15 Q 9 17 12 17 Q 15 17 15 15 L 14 9 Z" fill="#ffd700" stroke="#daa520" stroke-width="0.5"/>
+                <rect x="11" y="16.5" width="2" height="1.5" fill="#daa520"/>
+                <circle cx="12" cy="18" r="1.5" fill="#ffd700" stroke="#daa520" stroke-width="0.5"/>
+                <path d="M 8.5 12 L 7 12 Q 7 13 8 13 Z" fill="#daa520"/>
+                <path d="M 15.5 12 L 17 12 Q 17 13 16 13 Z" fill="#daa520"/>
+                <rect x="11" y="6" width="2" height="3" fill="#daa520"/>
+                <circle cx="12" cy="6" r="1" fill="#dc143c"/>
+            </svg>`,
+            
+            'БАНЯ': `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="7" y="10" width="10" height="8" fill="#8b4513" stroke="#654321" stroke-width="0.5"/>
+                <path d="M 5 10 L 12 6 L 19 10 Z" fill="#a0522d" stroke="#654321" stroke-width="0.5"/>
+                <rect x="10" y="13" width="2" height="3" fill="#654321"/>
+                <circle cx="11" cy="14.5" r="0.3" fill="#ffd700"/>
+                <rect x="14" y="12" width="2" height="2" fill="#87ceeb" stroke="#4682b4" stroke-width="0.3"/>
+                <line x1="15" y1="12" x2="15" y2="14" stroke="#4682b4" stroke-width="0.2"/>
+                <line x1="14" y1="13" x2="16" y2="13" stroke="#4682b4" stroke-width="0.2"/>
+                <path d="M 9 8 Q 9 6 9.5 6" stroke="#b0c4de" stroke-width="0.5" fill="none" opacity="0.7"/>
+                <path d="M 11 7 Q 11 5 11.5 5" stroke="#b0c4de" stroke-width="0.5" fill="none" opacity="0.7"/>
+                <path d="M 13 8 Q 13 6 13.5 6" stroke="#b0c4de" stroke-width="0.5" fill="none" opacity="0.7"/>
+            </svg>`,
+            'БЛИНЫ': '<span style="font-size: 28px;">🥞</span>',
+            
+            'КОКОШНИК': `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M 6 12 Q 6 6 12 6 Q 18 6 18 12" stroke="#dc143c" stroke-width="2" fill="none"/>
+                <path d="M 6 12 Q 6 8 12 8 Q 18 8 18 12" stroke="#ffd700" stroke-width="1.5" fill="none"/>
+                <circle cx="8" cy="10" r="0.8" fill="#ffd700"/>
+                <circle cx="12" cy="8" r="0.8" fill="#ffd700"/>
+                <circle cx="16" cy="10" r="0.8" fill="#ffd700"/>
+                <circle cx="10" cy="9" r="0.6" fill="#ff69b4"/>
+                <circle cx="14" cy="9" r="0.6" fill="#ff69b4"/>
+            </svg>`
+        };
+        
+        let grid = [];
+        let foundWords = [];
+        let selectedCells = [];
+        let isSelecting = false;
+        let gameTime = 300; // 5 минут
+        let timer;
+        let gameStarted = false;
+        
+        // Звуковые эффекты
+        function playSound(type) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            if (type === 'fanfare') {
+                // Торжественные фанфары при появлении к��бка
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((frequency, index) => {
+                    setTimeout(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+                        oscillator.type = 'triangle';
+                        
+                        gainNode.gain.setValueAtTime(0.4, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.8);
+                    }, index * 200);
+                });
+                return;
+            }
+            
+            if (type === 'applause') {
+                // Звук аплодисментов - реалистичная серия хлопков
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => {
+                        // Создаем белый шум для хлопка
+                        const bufferSize = audioContext.sampleRate * 0.1;
+                        const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                        const output = buffer.getChannelData(0);
+                        
+                        for (let j = 0; j < bufferSize; j++) {
+                            output[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufferSize * 0.1));
+                        }
+                        
+                        const whiteNoise = audioContext.createBufferSource();
+                        whiteNoise.buffer = buffer;
+                        
+                        const gainNode = audioContext.createGain();
+                        const filter = audioContext.createBiquadFilter();
+                        
+                        filter.type = 'bandpass';
+                        filter.frequency.setValueAtTime(800 + Math.random() * 1200, audioContext.currentTime);
+                        filter.Q.setValueAtTime(2, audioContext.currentTime);
+                        
+                        whiteNoise.connect(filter);
+                        filter.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        gainNode.gain.setValueAtTime(0.05 + Math.random() * 0.1, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.1);
+                        
+                        whiteNoise.start(audioContext.currentTime);
+                        whiteNoise.stop(audioContext.currentTime + 0.1);
+                    }, i * (30 + Math.random() * 40));
+                }
+                return;
+            }
+            
+            let frequency;
+            
+            switch(type) {
+                case 'select':
+                    frequency = 800;
+                    break;
+                case 'found':
+                    frequency = 1200;
+                    break;
+                case 'complete':
+                    frequency = 1500;
+                    break;
+                default:
+                    frequency = 600;
+            }
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+        
+        // Функция с��здания фейерверка
+        function createFirework(x, y) {
+            const colors = ['firework-red', 'firework-blue', 'firework-white', 'firework-gold'];
+            const particleCount = 12;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = `firework ${colors[Math.floor(Math.random() * colors.length)]}`;
+                
+                const angle = (i / particleCount) * 2 * Math.PI;
+                const distance = 100 + Math.random() * 100;
+                const dx = Math.cos(angle) * distance;
+                const dy = Math.sin(angle) * distance;
+                
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.setProperty('--dx', dx + 'px');
+                particle.style.setProperty('--dy', dy + 'px');
+                particle.style.animation = 'firework-explosion 1s ease-out forwards';
+                
+                document.body.appendChild(particle);
+                
+                setTimeout(() => {
+                    particle.remove();
+                }, 1000);
+            }
+        }
+        
+        // Функция создания конфетти
+        function createConfetti() {
+            const colors = ['#dc143c', '#0039a6', '#ffffff', '#FFD700', '#32CD32', '#FF69B4', '#FF4500', '#9370DB'];
+            const shapes = ['confetti-square', 'confetti-circle', 'confetti-triangle'];
+            const confettiCount = 150;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    const shape = shapes[Math.floor(Math.random() * shapes.length)];
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    
+                    confetti.className = `confetti ${shape}`;
+                    confetti.style.setProperty('--color', color);
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.setProperty('--sway', (Math.random() - 0.5) * 150 + 'px');
+                    
+                    // Случайный размер конфетти
+                    const size = 8 + Math.random() * 8;
+                    confetti.style.width = size + 'px';
+                    confetti.style.height = size + 'px';
+                    
+                    const fallDuration = 4 + Math.random() * 3;
+                    const swayDuration = 0.8 + Math.random() * 0.6;
+                    const rotateDuration = 1 + Math.random() * 2;
+                    
+                    confetti.style.animation = `
+                        confetti-fall ${fallDuration}s linear forwards,
+                        confetti-sway ${swayDuration}s ease-in-out infinite,
+                        confetti-rotate ${rotateDuration}s linear infinite
+                    `;
+                    
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, fallDuration * 1000);
+                }, i * 30);
+            }
+        }
+        
+        // Функция зап��ска фейерверка
+        function launchFireworks() {
+            const fireworkCount = 8;
+            
+            for (let i = 0; i < fireworkCount; i++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * (window.innerHeight / 2) + 100;
+                    createFirework(x, y);
+                }, i * 300);
+            }
+        }
+        
+        // Функция показа поздравительного окна
+        function showVictoryModal() {
+            const modal = document.getElementById('victoryModal');
+            modal.style.display = 'flex';
+            
+            // Торжественные фанфары при появлении к��бка
+            playSound('fanfare');
+            
+            // Запускаем фейерверк
+            launchFireworks();
+            
+            // Запускаем конфетти
+            createConfetti();
+            
+            // Звук аплодисментов через секунду
+            setTimeout(() => {
+                playSound('applause');
+            }, 1000);
+            
+            // Дополнительные эффекты через интервалы
+            setTimeout(() => {
+                launchFireworks();
+                createConfetti();
+            }, 2000);
+            
+            setTimeout(() => {
+                launchFireworks();
+                createConfetti();
+            }, 4000);
+            
+            setTimeout(() => {
+                createConfetti();
+            }, 6000);
+        }
+        
+        // Функция закрытия поздравительного окна
+        function closeVictoryModal() {
+            const modal = document.getElementById('victoryModal');
+            modal.style.display = 'none';
+            newGame();
+        }
+        
+        function createGrid() {
+            grid = Array(10).fill().map(() => Array(12).fill(''));
+            
+            // Размещаем слова в сетке
+            words.forEach(word => {
+                let placed = false;
+                let attempts = 0;
+                
+                while (!placed && attempts < 100) {
+                    const direction = Math.random() < 0.5 ? 'horizontal' : 'vertical';
+                    const row = Math.floor(Math.random() * 10);
+                    const col = Math.floor(Math.random() * 12);
+                    
+                    if (canPlaceWord(word, row, col, direction)) {
+                        placeWord(word, row, col, direction);
+                        placed = true;
+                    }
+                    attempts++;
+                }
+            });
+            
+            // Заполняем пус��ые ячейки случайными буквами
+            const russianLetters = 'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ';
+            for (let i = 0; i < 10; i++) {
+                for (let j = 0; j < 12; j++) {
+                    if (grid[i][j] === '') {
+                        grid[i][j] = russianLetters[Math.floor(Math.random() * russianLetters.length)];
+                    }
+                }
+            }
+        }
+        
+        function canPlaceWord(word, row, col, direction) {
+            if (direction === 'horizontal') {
+                if (col + word.length > 12) return false;
+                for (let i = 0; i < word.length; i++) {
+                    if (grid[row][col + i] !== '' && grid[row][col + i] !== word[i]) {
+                        return false;
+                    }
+                }
+            } else {
+                if (row + word.length > 10) return false;
+                for (let i = 0; i < word.length; i++) {
+                    if (grid[row + i][col] !== '' && grid[row + i][col] !== word[i]) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+        
+        function placeWord(word, row, col, direction) {
+            if (direction === 'horizontal') {
+                for (let i = 0; i < word.length; i++) {
+                    grid[row][col + i] = word[i];
+                }
+            } else {
+                for (let i = 0; i < word.length; i++) {
+                    grid[row + i][col] = word[i];
+                }
+            }
+        }
+        
+        function renderGrid() {
+            const gameGrid = document.getElementById('gameGrid');
+            gameGrid.innerHTML = '';
+            
+            for (let i = 0; i < 10; i++) {
+                for (let j = 0; j < 12; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.textContent = grid[i][j];
+                    cell.dataset.row = i;
+                    cell.dataset.col = j;
+                    
+                    cell.addEventListener('mousedown', startSelection);
+                    cell.addEventListener('mouseenter', continueSelection);
+                    cell.addEventListener('mouseup', endSelection);
+                    
+                    gameGrid.appendChild(cell);
+                }
+            }
+        }
+        
+        function renderWordsList() {
+            const wordsList = document.getElementById('wordsList');
+            wordsList.innerHTML = '';
+            
+            words.forEach(word => {
+                const wordItem = document.createElement('div');
+                wordItem.className = 'word-item';
+                
+                const iconSpan = document.createElement('span');
+                iconSpan.innerHTML = wordEmojis[word];
+                iconSpan.style.display = 'inline-block';
+                iconSpan.style.verticalAlign = 'middle';
+                iconSpan.style.marginRight = '8px';
+                
+                const textSpan = document.createElement('span');
+                textSpan.textContent = word;
+                textSpan.style.verticalAlign = 'middle';
+                
+                wordItem.appendChild(iconSpan);
+                wordItem.appendChild(textSpan);
+                
+                if (foundWords.includes(word)) {
+                    wordItem.classList.add('found');
+                }
+                
+                wordsList.appendChild(wordItem);
+            });
+        }
+        
+        function startSelection(e) {
+            if (!gameStarted) startTimer();
+            
+            isSelecting = true;
+            selectedCells = [];
+            clearSelection();
+            
+            const cell = e.target;
+            selectCell(cell);
+            playSound('select');
+        }
+        
+        function continueSelection(e) {
+            if (!isSelecting) return;
+            
+            const cell = e.target;
+            if (!selectedCells.includes(cell)) {
+                selectCell(cell);
+                playSound('select');
+            }
+        }
+        
+        function endSelection() {
+            if (!isSelecting) return;
+            
+            isSelecting = false;
+            checkSelectedWord();
+        }
+        
+        function selectCell(cell) {
+            cell.classList.add('selected');
+            selectedCells.push(cell);
+        }
+        
+        function clearSelection() {
+            document.querySelectorAll('.cell.selected').forEach(cell => {
+                cell.classList.remove('selected');
+            });
+            selectedCells = [];
+        }
+        
+        function checkSelectedWord() {
+            const selectedWord = selectedCells.map(cell => cell.textContent).join('');
+            const reversedWord = selectedWord.split('').reverse().join('');
+            
+            const foundWord = words.find(word => 
+                word === selectedWord || word === reversedWord
+            );
+            
+            if (foundWord && !foundWords.includes(foundWord)) {
+                foundWords.push(foundWord);
+                selectedCells.forEach(cell => {
+                    cell.classList.remove('selected');
+                    cell.classList.add('found');
+                });
+                
+                playSound('found');
+                updateProgress();
+                renderWordsList();
+                
+                if (foundWords.length === words.length) {
+                    setTimeout(() => {
+                        clearInterval(timer);
+                        showVictoryModal();
+                    }, 500);
+                }
+            } else {
+                clearSelection();
+            }
+        }
+        
+        function updateProgress() {
+            const progress = (foundWords.length / words.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('progressText').textContent = `${foundWords.length}/${words.length}`;
+        }
+        
+        function startTimer() {
+            if (gameStarted) return;
+            gameStarted = true;
+            
+            timer = setInterval(() => {
+                gameTime--;
+                const minutes = Math.floor(gameTime / 60);
+                const seconds = gameTime % 60;
+                document.getElementById('timer').textContent = 
+                    `⏰ ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                if (gameTime <= 0) {
+                    clearInterval(timer);
+                    alert('⏰ Время вышло! Попробуйте еще раз!');
+                    newGame();
+                }
+            }, 1000);
+        }
+        
+        function newGame() {
+            clearInterval(timer);
+            gameTime = 300;
+            gameStarted = false;
+            foundWords = [];
+            selectedCells = [];
+            isSelecting = false;
+            
+            document.getElementById('timer').textContent = '⏰ 05:00';
+            
+            createGrid();
+            renderGrid();
+            renderWordsList();
+            updateProgress();
+        }
+        
+        function showHint() {
+            // Звуковой эффект при открытии правил
+            playSound('select');
+            
+            const rulesModal = document.createElement('div');
+            rulesModal.className = 'victory-modal';
+            rulesModal.style.display = 'flex';
+            rulesModal.innerHTML = `
+                <div class="victory-content" style="max-width: 600px;">
+                    <div style="font-size: 3rem; margin-bottom: 20px;">📋</div>
+                    <h2 class="victory-title">ПРАВИЛА ИГРЫ "СИМВОЛЫ РОССИИ"</h2>
+                    <div style="text-align: left; font-size: 1rem; color: #333; line-height: 1.6; margin-bottom: 30px;">
+                        <p><strong>🎯 Цель:</strong> Найди все слова по теме "Символы России"</p>
+                        <br>
+                        <p><strong>🖱️ Как играть:</strong></p>
+                        <ul style="margin-left: 20px;">
+                            <li>Кликайте на буквы, чтобы выделить слово</li>
+                            <li>Слова могут располагаться по горизонтали и по вертикали</li>
+                            <li>Слова читаются слева направо и сверху вниз</li>
+                            <li>Найденные слова выделяются зеленым цветом</li>
+                            <li>Найденные слова зачеркиваются в списке</li>
+                        </ul>
+                        <br>
+                        <p><strong>⏰ У вас есть 5 минут на поиск всех слов!</strong></p>
+                        <br>
+                        <p><strong>🎲 Используйте кубик для получения подсказки о символе!</strong></p>
+                    </div>
+                    <button class="victory-close" onclick="this.parentElement.parentElement.remove()">Понятно!</button>
+                </div>
+            `;
+            document.body.appendChild(rulesModal);
+        }
+        
+        function rollDice() {
+            const diceElement = document.getElementById('dice');
+            const wordKeys = Object.keys(wordEmojis);
+            
+            let rollCount = 0;
+            const rollInterval = setInterval(() => {
+                const randomWord = wordKeys[Math.floor(Math.random() * wordKeys.length)];
+                diceElement.innerHTML = wordEmojis[randomWord];
+                rollCount++;
+                
+                if (rollCount > 10) {
+                    clearInterval(rollInterval);
+                    const finalWord = wordKeys[Math.floor(Math.random() * wordKeys.length)];
+                    diceElement.innerHTML = wordEmojis[finalWord];
+                    
+                    if (finalWord && !foundWords.includes(finalWord)) {
+                        setTimeout(() => {
+                            const hintModal = document.createElement('div');
+                            hintModal.className = 'victory-modal';
+                            hintModal.style.display = 'flex';
+                            hintModal.innerHTML = `
+                                <div class="victory-content" style="max-width: 400px;">
+                                    <div style="font-size: 4rem; margin-bottom: 20px;">${wordEmojis[finalWord]}</div>
+                                    <h2 class="victory-title">Кубик показал:</h2>
+                                    <p class="victory-message" style="font-size: 1.5rem; font-weight: bold;">${finalWord}</p>
+                                    <button class="victory-close" onclick="this.parentElement.parentElement.remove()">Понятно!</button>
+                                </div>
+                            `;
+                            document.body.appendChild(hintModal);
+                        }, 500);
+                    }
+                }
+            }, 100);
+            
+            playSound('select');
+        }
+        
+        // Предотвращаем выделение текста при перетаскивании
+        document.addEventListener('selectstart', e => e.preventDefault());
+        
+        // Инициализация игры
+        newGame();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a824b0de0931c14',t:'MTc2NDc1NjgyNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
